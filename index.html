@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manuel Bussu</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Shippori+Mincho:wght@400;600&display=swap');
+
+:root{
+  --paper:#f7f4ee;
+  --paper-dim:#efeae1;
+  --ink:#33302a;
+  --ink-soft:#635f57;
+  --ink-faint:#a29c90;
+  --red:#a91429;
+  --red-deep:#6e0d1c;
+  --line:#dcd5c8;
+  --dur:.7s;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Jost',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+/* film grain */
+.grain{
+  position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.045;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- shell / nav chrome ---------- */
+.header-scrim {
+  position: fixed;
+  top: -5rem; 
+  left: -50vw;
+  width: 220vw;
+  height: 17rem; 
+  z-index: 30;
+  pointer-events: none;
+  background-image: url("pennellata.png"); 
+  background-size: 100% 100%; 
+  background-repeat: no-repeat;
+  background-position: center;
+  /* Transizione invisibile/visibile morbida */
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s;
+}
+body.sub-view .header-scrim {
+  visibility: visible;
+  opacity: 1;
+}
+
+.corner-mark{
+  position:fixed;top:2.2rem;left:2.4rem;z-index:41;
+  font-family:'Jost',sans-serif;font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+  background:none;border:none;cursor:pointer;
+  color:var(--ink);transition:color .4s ease;
+  display:inline-block;min-width:3.6em;text-align:left;
+}
+.corner-mark .txt-en{display:inline-block;transition:opacity .4s ease, filter .4s ease;}
+.corner-mark .txt-jp{
+  position:absolute;left:0;top:0;opacity:0;filter:blur(2px);
+  font-family:'Shippori Mincho',serif;text-transform:none;letter-spacing:.1em;font-size:.85rem;
+  color:var(--red);white-space:nowrap;transition:opacity .4s ease, filter .4s ease;
+}
+.corner-mark:hover{color:var(--red);}
+.corner-mark:hover .txt-en{opacity:0;filter:blur(2px);}
+.corner-mark:hover .txt-jp{opacity:1;filter:blur(0);}
+body.sub-view .corner-mark{color:var(--paper);}
+body.sub-view .corner-mark:hover{color:var(--red);}
+
+.back-btn{
+  position:fixed;top:2.1rem;right:2.4rem;z-index:41;
+  display:inline-flex; align-items:center; gap:.6rem;
+  background:none;border:none;cursor:pointer;
+  font-family:'Jost',sans-serif;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;
+  color:rgba(247,244,238,.65);
+  /* Transizione invisibile/visibile morbida */
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+body.sub-view .back-btn {
+  visibility: visible;
+  opacity: 1;
+}
+.back-btn .arrow{display:inline-block;transform:translateX(0);transition:transform .3s;}
+.back-btn:hover .arrow{transform:translateX(-4px);}
+.back-btn:hover{color:var(--red);}
+.back-btn .txt-en{position:relative;display:inline-block;transition:opacity .4s ease, filter .4s ease;}
+.back-btn .txt-jp{
+  position:absolute;left:2.05rem;top:50%;transform:translateY(-50%);
+  opacity:0;filter:blur(2px);
+  font-family:'Shippori Mincho',serif;text-transform:none;letter-spacing:.1em;font-size:.85rem;
+  color:var(--red);white-space:nowrap;transition:opacity .4s ease, filter .4s ease;
+}
+.back-btn:hover .txt-en{opacity:0;filter:blur(2px);}
+.back-btn:hover .txt-jp{opacity:1;filter:blur(0);}
+
+/* persistent mini-nav on sub-views — the active section stays resolved in JP/red */
+.subnav{
+  position:fixed;top:2.15rem;left:50%;transform:translateX(-50%);z-index:41;
+  display:flex; gap:2.2rem;
+  /* Transizione invisibile/visibile morbida */
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s;
+}
+body.sub-view .subnav {
+  visibility: visible;
+  opacity: 1;
+}
+.subnav button{
+  position:relative;background:none;border:none;cursor:pointer;padding:.2em 0;
+  font-family:'Jost',sans-serif;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(247,244,238,.55);transition:color .4s ease;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.subnav button .en{
+  display:inline-block;
+  transition:opacity .4s ease, filter .4s ease;
+  white-space:nowrap;
+}
+.subnav button .jp{
+  position:absolute; left:50%; top:50%; transform:translate(-50%, -50%);
+  font-family:'Shippori Mincho',serif; text-transform:none; letter-spacing:.1em; font-size:.85rem;
+  color:var(--red);
+  opacity:0; filter:blur(2px);
+  transition:opacity .4s ease, filter .4s ease;
+  white-space:nowrap; z-index:2;
+}
+/* Hover effect menu superiore */
+.subnav button:hover .en { opacity:0; filter:blur(2px); }
+.subnav button:hover .jp { opacity:1; filter:blur(0); }
+
+/* Stato Attivo (Pagina Corrente) */
+.subnav button.is-active { color:var(--red); }
+.subnav button.is-active .en { opacity:0; }
+.subnav button.is-active .jp { opacity:1; filter:blur(0); }
+
+.subnav button::after{
+  content:'';position:absolute;left:0;right:0;bottom:-.4rem;height:1px;background:var(--red);
+  transform:scaleX(0);transition:transform .4s ease;
+}
+.subnav button.is-active::after{transform:scaleX(1);}
+
+/* toggle per la lingua — cambia solamente il body */
+.lang-toggle{
+  position:fixed;bottom:2rem;right:2.4rem;z-index:40;
+  display:flex;align-items:center;gap:.5rem;
+}
+.lang-toggle button{
+  background:none;border:none;cursor:pointer;
+  font-family:'Jost',sans-serif;font-size:.68rem;letter-spacing:.24em;
+  color:var(--ink-faint);transition:color .35s ease;
+}
+.lang-toggle button:hover{color:var(--ink);}
+.lang-toggle button.is-active{color:var(--red);}
+.lang-toggle .sep{color:var(--line);font-size:.68rem;}
+
+/* ---------- HOME ---------- */
+#view-home{
+  position:relative;z-index:5;
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(1.2rem,4vh,2.4rem);
+  padding:2rem;
+  /* Transizione per sfumatura fluida in uscita */
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+body.sub-view #view-home {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  position: absolute;
+  top: 0; left: 0; width: 100%;
+}
+.nav-word{
+  position:relative;
+  background:none;border:none;cursor:pointer;
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;
+  font-size:clamp(2.4rem,7.4vw,5.2rem);
+  letter-spacing:.06em;
+  color:var(--ink);
+  padding:.25em .3em;
+  line-height:1;
+  min-width:1em;
+  text-align:center;
+  transition:color .5s ease, letter-spacing .5s ease;
+}
+.nav-word .ink-brush {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180%;
+  height: 3.5em; 
+  transform: translate(-50%, -50%) scaleX(0.8) scaleY(0.85);
+  opacity: 0;
+  z-index: 1; 
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+  background-image: url("pennellata.png"); 
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.nav-word.hover .ink-brush{opacity:1;transform:translate(-50%,-50%) scaleX(1) scaleY(1);}
+.nav-word .txt{position:relative;display:inline-block;z-index:2;}
+.nav-word .txt-en,.nav-word .txt-jp{
+  transition:opacity .55s ease, filter .55s ease;
+}
+.nav-word .txt-en{opacity:1;filter:blur(0);}
+.nav-word .txt-jp{
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  opacity:0;filter:blur(2px);
+  font-family:'Shippori Mincho',serif;font-style:normal;font-weight:500;
+  white-space:nowrap;color:var(--red);
+}
+.nav-word.hover .txt-en{opacity:0;filter:blur(2px);}
+.nav-word.hover .txt-jp{opacity:1;filter:blur(0);}
+.nav-word.hover{letter-spacing:.1em;}
+#view-home.is-hovering .nav-word:not(.hover){color:var(--ink-faint);}
+
+.nav-rule{width:1px;height:clamp(1.6rem,4vh,2.6rem);background:var(--line);}
+
+/* ---------- SUB VIEWS ---------- */
+.view{
+  position:relative;z-index:5;
+  min-height:100vh;
+  /* PADDING TOP per scoprire i testi rossi sotto la pennellata */
+  padding: 13rem 6vw 6rem;
+  display: none;
+}
+body.sub-view .view.is-active{
+  display: block;
+  animation: rise 0.6s ease forwards;
+}
+@keyframes rise{
+  from{opacity:0; transform:translateY(14px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+.view-head{margin-bottom:clamp(2.4rem,6vh,4.5rem);}
+.view-head .jp-tag{
+  font-family:'Shippori Mincho',serif;color:var(--red);font-size:.95rem;letter-spacing:.35em;
+  display:block;margin-bottom:.6rem;
+}
+.view-head h1{
+  font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;
+  font-size:clamp(2.4rem,6vw,4rem);letter-spacing:.02em;
+}
+.view-head .rule{width:3.2rem;height:1px;background:var(--red);margin-top:1.4rem;}
+
+/* ---------- ABOUT ---------- */
+#view-about .about-grid{
+  display:grid;grid-template-columns:1fr;gap:2.4rem;max-width:640px;
+}
+#view-about p{
+  font-size:1.05rem;line-height:1.9;color:var(--ink-soft);font-weight:300;
+}
+#view-about p.edit-me{
+  border-left:1px solid var(--line);padding-left:1.2rem;font-style:italic;
+  font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--ink);
+}
+.about-meta{display:flex;gap:2.4rem;margin-top:2.6rem;flex-wrap:wrap;}
+.about-meta div{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+.about-meta div b{display:block;font-family:'Shippori Mincho',serif;color:var(--ink);font-size:.95rem;letter-spacing:.05em;text-transform:none;margin-top:.35rem;}
+
+/* ---------- PICTURES / compare slider ---------- */
+.gallery{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:3.2rem 2.4rem;
+}
+.compare{
+  position:relative;aspect-ratio:4/5;overflow:hidden;background:#111;
+  border:1px solid var(--line);
+  touch-action:none;
+}
+.compare img,.compare .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none;}
+.compare .after{clip-path:inset(0 50% 0 0);}
+.compare .handle{
+  position:absolute;top:0;bottom:0;left:50%;width:2.4rem;
+  transform:translateX(-50%);
+  cursor:ew-resize;
+  background:none;border:none;padding:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.compare .handle::before{
+  content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;
+  background:var(--paper);transform:translateX(-.5px);
+}
+.compare .handle .grip{
+  position:relative;width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--paper);
+  background:rgba(20,19,17,.4);backdrop-filter:blur(2px);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--paper);font-size:.9rem;
+  transition:background .3s ease, transform .2s ease;
+}
+.compare .handle:hover .grip,.compare .handle:focus-visible .grip{background:var(--red);transform:scale(1.08);}
+.compare .handle:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:50%;}
+.compare .tag{
+  position:absolute;bottom:.9rem;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--paper);
+  z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.5);
+}
+.compare .tag.raw{left:.9rem;}
+.compare .tag.edit{right:.9rem;}
+
+.lightbox{
+  position:fixed;inset:0;z-index:70;
+  display:none;align-items:center;justify-content:center;
+  padding:2rem;background:rgba(20,19,17,.9);cursor:zoom-out;
+}
+.lightbox.is-open{display:flex;}
+.lightbox .compare{width:min(90vw,900px);max-height:86vh;box-shadow:0 1rem 3rem rgba(0,0,0,.35);}
+.lightbox-close{
+  position:absolute;top:1.4rem;right:1.6rem;
+  border:0;background:none;color:var(--paper);font-size:2rem;font-weight:300;cursor:pointer;
+}
+
+/* ---------- PRESETS ---------- */
+.preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2.2rem;}
+.preset-card{
+  border:1px solid var(--line);padding:2.2rem 1.8rem;position:relative;overflow:hidden;
+  transition:border-color .4s ease;
+}
+.preset-card:hover{border-color:var(--red);}
+.preset-card .swatch{
+  height:5.5rem;margin-bottom:1.6rem;background:linear-gradient(135deg,#1c1c1c,#514c44);
+  position:relative;
+}
+.preset-card .swatch::after{content:'';position:absolute;inset:0;background:linear-gradient(200deg,transparent 50%,rgba(169,20,41,.4));mix-blend-mode:multiply;}
+.preset-card h3{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;font-size:1.7rem;
+}
+.preset-card .jp{font-family:'Shippori Mincho',serif;color:var(--red);font-size:.85rem;letter-spacing:.15em;display:block;margin:.3rem 0 1rem;}
+.preset-card p{font-size:.85rem;color:var(--ink-soft);line-height:1.7;margin-bottom:1.4rem;}
+.preset-card .price{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);}
+.preset-note{margin-top:3rem;font-size:.78rem;color:var(--ink-faint);letter-spacing:.02em;max-width:520px;}
+
+
+/* ----- TRANSIZIONE FLUIDA RITORNO ALLA HOME (Uscita) ----- */
+body.is-exiting .header-scrim,
+body.is-exiting .subnav,
+body.is-exiting .back-btn,
+body.is-exiting .hamburger {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+body.is-exiting .view.is-active {
+  animation: fall 0.4s ease forwards !important;
+}
+
+@keyframes fall {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(14px); }
+}
+
+
+/* ----- SCOMPARSA HEADER ALLO SCROLL ----- */
+body.is-scrolled .header-scrim {
+  opacity: 0; transform: translateY(-20px); pointer-events: none;
+}
+body.is-scrolled .subnav {
+  opacity: 0; transform: translate(-50%, -20px); pointer-events: none;
+}
+body.is-scrolled .back-btn, body.is-scrolled .corner-mark {
+  opacity: 0; pointer-events: none;
+}
+
+/* ----- MENU A TENDINA ----- */
+.hamburger {
+  position: fixed; top: 2rem; right: 2.4rem; z-index: 50;
+  display: none; flex-direction: column; gap: 6px;
+  background: none; border: none; cursor: pointer;
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.hamburger span {
+  display: block; width: 28px; height: 1px; background: var(--paper);
+  transition: 0.3s ease;
+}
+/* Trasformazione in 'X' quando cliccato */
+.hamburger.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); background: var(--ink); }
+.hamburger.is-open span:nth-child(2) { opacity: 0; }
+.hamburger.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); background: var(--ink); }
+/* Colore scuro se lo sfondo diventa chiaro (durante lo scroll) */
+body.is-scrolled .hamburger span { background: var(--ink); }
+
+
+/* ----- STILE MENU A TENDINA (MOBILE) ----- */
+.mobile-dropdown {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+  background: var(--paper); z-index: 45;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.5rem; /* Più spazio tra i bottoni per la pennellata */
+  opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+}
+.mobile-dropdown.is-open { opacity: 1; pointer-events: auto; }
+
+/* Selezioniamo solo i bottoni principali, esclusi quelli della lingua */
+.mobile-dropdown > button {
+  background: none; border: none; cursor: pointer;
+  font-family: 'Jost', sans-serif; font-size: 1.2rem; letter-spacing: 0.2em; text-transform: uppercase;
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* Pennellata fissa SEMPRE VISIBILE dietro le voci mobile */
+.mobile-dropdown > button::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180%; 
+  height: 3.8em; 
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+  background-image: url("pennellata.png"); 
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.mobile-dropdown > button .en {
+  display: inline-block;
+  transition: opacity 0.4s ease, filter 0.4s ease;
+  white-space: nowrap;
+  position: relative;
+  z-index: 2;
+  color: var(--paper); /* IMPORTANTE: Testo chiaro perché la pennellata è nera! */
+}
+
+.mobile-dropdown > button .jp {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  font-family: 'Shippori Mincho', serif; text-transform: none; letter-spacing: .1em; font-size: 1.1rem;
+  color: var(--red);
+  opacity: 0; filter: blur(2px);
+  transition: opacity 0.4s ease, filter 0.4s ease;
+  white-space: nowrap; z-index: 2;
+}
+
+/* Hover effect menu mobile */
+.mobile-dropdown > button:hover .en { opacity: 0; filter: blur(2px); }
+.mobile-dropdown > button:hover .jp { opacity: 1; filter: blur(0); }
+
+/* Stato Attivo menu mobile */
+.mobile-dropdown > button.is-active .en { opacity: 0; }
+.mobile-dropdown > button.is-active .jp { opacity: 1; filter: blur(0); }
+
+/* Toggle lingua dentro il menu mobile */
+.mobile-lang-toggle {
+  display: flex; align-items: center; gap: 0.8rem; margin-top: 1rem;
+}
+.mobile-lang-toggle button {
+  background: none; border: none; cursor: pointer;
+  font-size: 0.9rem; color: var(--ink-faint); font-family: 'Jost', sans-serif;
+  letter-spacing: 0.2em; display: inline;
+}
+.mobile-lang-toggle button:hover { color: var(--ink); }
+.mobile-lang-toggle button.is-active { color: var(--red); }
+.mobile-lang-toggle .sep { color: var(--line); font-size: 0.9rem; }
+
+
+/* ----- LOGICA DI APPARIZIONE RESPONSIVE ----- */
+@media (max-width: 768px) {
+  .view{padding:11rem 6vw 5rem;} 
+  .corner-mark{top:1.4rem;left:1.4rem;}
+  .back-btn{top:1.5rem;right:1.4rem;}
+  .nav-word{font-size:clamp(2rem,10vw,3.2rem);}
+  
+  /* Su mobile, nascondi nav classico e usa hamburger. Nascondi lingua in basso a destra. */
+  body.sub-view .subnav, body.sub-view .back-btn { display: none !important; }
+  body.sub-view .hamburger { display: flex; opacity: 1; }
+  .lang-toggle { display: none !important; } 
+}
+@media (min-width: 769px) {
+  body.sub-view.is-scrolled .hamburger { display: flex; opacity: 1; }
+  /* Su desktop nascondiamo il toggle lingua mobile */
+  .mobile-lang-toggle { display: none !important; }
+}
+</style>
+</head>
+<body class="on-home">
+
+<div class="grain"></div>
+<div class="header-scrim"></div>
+
+<button class="corner-mark" id="homeMark" aria-label="Home" type="button">
+  <span class="txt-en i18n" data-en="Home" data-it="Home">Home</span><span class="txt-jp">ホーム</span>
+</button>
+<button class="back-btn" id="backBtn">
+  <span class="arrow">←</span>
+  <span class="txt-en i18n" data-en="Back" data-it="Indietro">Back</span><span class="txt-jp">戻る</span>
+</button>
+
+<!-- Tasto Hamburger -->
+<button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- Menù a tendina (appare al click) -->
+<nav class="mobile-dropdown" id="mobileDropdown">
+  <button data-view="about">
+    <span class="en i18n" data-en="About Me" data-it="Chi Sono">About Me</span>
+    <span class="jp">自己紹介</span>
+  </button>
+  <button data-view="pictures">
+    <span class="en i18n" data-en="Pictures" data-it="Fotografie">Pictures</span>
+    <span class="jp">写真</span>
+  </button>
+  <button data-view="presets">
+    <span class="en i18n" data-en="Presets" data-it="Preset">Presets</span>
+    <span class="jp">プリセット</span>
+  </button>
+  <button id="mobileHomeBtn">
+    <span class="en i18n" data-en="Home" data-it="Home">Home</span>
+    <span class="jp">ホーム</span>
+  </button>
+  
+  <!-- Toggle lingua per Mobile -->
+  <div class="mobile-lang-toggle" id="mobileLangToggle">
+    <button type="button" data-lang="en" class="is-active">EN</button>
+    <span class="sep">/</span>
+    <button type="button" data-lang="it">IT</button>
+  </div>
+</nav>
+
+<nav class="subnav" id="subnav">
+  <button data-view="about"><span class="en i18n" data-en="About&nbsp;Me" data-it="Chi&nbsp;Sono">About&nbsp;Me</span><span class="jp">自己紹介</span></button>
+  <button data-view="pictures"><span class="en i18n" data-en="Pictures" data-it="Fotografie">Pictures</span><span class="jp">写真</span></button>
+  <button data-view="presets"><span class="en i18n" data-en="Presets" data-it="Preset">Presets</span><span class="jp">プリセット</span></button>
+</nav>
+
+<!-- Toggle lingua per Desktop -->
+<div class="lang-toggle" id="langToggle">
+  <button type="button" data-lang="en" class="is-active">EN</button>
+  <span class="sep">/</span>
+  <button type="button" data-lang="it">IT</button>
+</div>
+
+<!-- ============ HOME ============ -->
+<section id="view-home">
+  <button class="nav-word" data-view="about" data-bg="about">
+    <span class="ink-brush"></span>
+    <span class="txt txt-en i18n" data-en="About&nbsp;Me" data-it="Chi&nbsp;Sono">About&nbsp;Me</span><span class="txt txt-jp">自己紹介</span>
+  </button>
+  <div class="nav-rule"></div>
+  <button class="nav-word" data-view="pictures" data-bg="pictures">
+    <span class="ink-brush"></span>
+    <span class="txt txt-en i18n" data-en="Pictures" data-it="Fotografie">Pictures</span><span class="txt txt-jp">写真</span>
+  </button>
+  <div class="nav-rule"></div>
+  <button class="nav-word" data-view="presets" data-bg="presets">
+    <span class="ink-brush"></span>
+    <span class="txt txt-en i18n" data-en="Presets" data-it="Preset">Presets</span><span class="txt txt-jp">プリセット</span>
+  </button>
+</section>
+
+
+<!-- ============ ABOUT ============ -->
+<section class="view" id="view-about">
+  <div class="view-head">
+    <span class="jp-tag">自己紹介</span>
+    <h1 class="i18n" data-en="About Me" data-it="Chi Sono">About Me</h1>
+    <div class="rule"></div>
+  </div>
+  <div class="about-grid">
+    <p class="edit-me i18n" data-en="Half Japanese letters, half computer science: photography is the space where the two meet." data-it="Metà lettere giapponesi, metà informatica: la fotografia è lo spazio in cui le due si incontrano.">Half Japanese letters, half computer science: photography is the space where the two meet.</p>
+    <p class="i18n" data-en="I studied Japanese Language and Civilisations at Sapienza University, after a diploma in Computer Science and Telecommunications, two paths that rarely share a desk. Photography is where they do: the same patience it takes to read a language slowly is what it takes to wait for a shot, and the same precision a working system needs is what an edit needs too." data-it="Ho studiato Lingue e Civiltà Orientali, indirizzo Giappone, alla Sapienza, dopo un diploma in Informatica e Telecomunicazioni, due percorsi che raramente si incontrano. La fotografia è il punto in cui succede: la stessa pazienza che serve per leggere una lingua piano piano è quella che serve per aspettare lo scatto giusto, e la stessa cura che serve a un sistema che funziona è quella che serve a un editing fatto bene.">I studied Japanese Language and Civilisations at Sapienza University, after a diploma in Computer Science and Telecommunications, two paths that rarely share a desk. Photography is where they do: the same patience it takes to read a language slowly is what it takes to wait for a shot, and the same precision a working system needs is what an edit needs too.</p>
+    <div class="about-meta">
+      <div><span class="i18n" data-en="Studies" data-it="Studi">Studies</span><b>言語学 · Languages &amp; Civilisations, JP focus</b></div>
+      <div><span class="i18n" data-en="Background" data-it="Percorso">Background</span><b>情報科学 · Computer Science Diploma</b></div>
+      <div><span class="i18n" data-en="Currently" data-it="Attualmente">Currently</span><b>技術支援 · IT Support Specialist, KPMG</b></div>
+      <div><span class="i18n" data-en="Based in" data-it="Sede">Based in</span><b>ローマ · Rome, Italy</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PICTURES ============ -->
+<section class="view" id="view-pictures">
+  <div class="view-head">
+    <span class="jp-tag">写真</span>
+    <h1 class="i18n" data-en="Pictures" data-it="Fotografie">Pictures</h1>
+    <div class="rule"></div>
+  </div>
+
+  <div class="gallery" id="gallery">
+    <figure>
+      <div class="compare" data-name="01">
+        <img class="layer before" src="immagini/foto1-raw.webp" alt="Foto originale">
+        <img class="layer after" src="immagini/foto1-edit.webp" alt="Foto modificata">
+        <span class="tag raw">RAW</span><span class="tag edit">EDIT</span>
+        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
+      </div>
+    </figure>
+    <figure>
+      <div class="compare" data-name="02">
+        <img class="layer before" src="immagini/foto2-raw.webp" alt="Foto originale">
+        <img class="layer after" src="immagini/foto2-edit.webp" alt="Foto modificata">
+        <span class="tag raw">RAW</span><span class="tag edit">EDIT</span>
+        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
+      </div>
+    </figure>
+    <figure>
+      <div class="compare" data-name="03">
+        <img class="layer before" src="immagini/foto3-raw.webp" alt="Foto originale">
+        <img class="layer after" src="immagini/foto3-edit.webp" alt="Foto modificata">
+        <span class="tag raw">RAW</span><span class="tag edit">EDIT</span>
+        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
+      </div>
+    </figure>
+        <figure>
+      <div class="compare" data-name="04">
+        <img class="layer before" src="immagini/foto4-raw.webp" alt="Foto originale">
+        <img class="layer after" src="immagini/foto4-edit.webp" alt="Foto modificata">
+        <span class="tag raw">RAW</span><span class="tag edit">EDIT</span>
+        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
+      </div>
+    </figure>
+        <figure>
+      <div class="compare" data-name="05">
+        <img class="layer before" src="immagini/foto5-raw.webp" alt="Foto originale">
+        <img class="layer after" src="immagini/foto5-edit.webp" alt="Foto modificata">
+        <span class="tag raw">RAW</span><span class="tag edit">EDIT</span>
+        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
+      </div>
+    </figure>
+        <figure>
+      <div class="compare" data-name="06">
+        <img class="layer before" src="immagini/foto6-raw.webp" alt="Foto originale">
+        <img class="layer after" src="immagini/foto6-edit.webp" alt="Foto modificata">
+        <span class="tag raw">RAW</span><span class="tag edit">EDIT</span>
+        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
+      </div>
+    </figure>
+    <figure>
+      <div class="compare" data-name="07">
+        <img class="layer before" src="immagini/foto7-raw.webp" alt="Foto originale">
+        <img class="layer after" src="immagini/foto7-edit.webp" alt="Foto modificata">
+        <span class="tag raw">RAW</span><span class="tag edit">EDIT</span>
+        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
+      </div>
+    </figure>
+    <figure>
+      <div class="compare" data-name="08">
+        <img class="layer before" src="immagini/foto8-raw.webp" alt="Foto originale">
+        <img class="layer after" src="immagini/foto8-edit.webp" alt="Foto modificata">
+        <span class="tag raw">RAW</span><span class="tag edit">EDIT</span>
+        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
+      </div>
+    </figure>
+    <figure>
+      <div class="compare" data-name="09">
+        <img class="layer before" src="immagini/foto9-raw.webp" alt="Foto originale">
+        <img class="layer after" src="immagini/foto9-edit.webp" alt="Foto modificata">
+        <span class="tag raw">RAW</span><span class="tag edit">EDIT</span>
+        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
+      </div>
+    </figure>
+    <figure>
+      <div class="compare" data-name="10">
+        <img class="layer before" src="immagini/foto10-raw.webp" alt="Foto originale">
+        <img class="layer after" src="immagini/foto10-edit.webp" alt="Foto modificata">
+        <span class="tag raw">RAW</span><span class="tag edit">EDIT</span>
+        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Ingrandimento immagine">
+  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Chiudi immagine">×</button>
+  <div id="lightboxCompare"></div>
+</div>
+
+<!-- ============ PRESETS ============ -->
+<section class="view" id="view-presets">
+  <div class="view-head">
+    <span class="jp-tag">プリセット</span>
+    <h1 class="i18n" data-en="Presets" data-it="Preset">Presets</h1>
+    <div class="rule"></div>
+  </div>
+
+  <div class="preset-grid">
+    <div class="preset-card">
+      <div class="swatch"></div>
+      <h3>Kiri</h3><span class="jp">霧 — mist</span>
+      <p class="i18n" data-en="Soft, desaturated tones for overcast streets and empty platforms." data-it="Toni morbidi e desaturati per strade nuvolose e banchine vuote.">Soft, desaturated tones for overcast streets and empty platforms.</p>
+      <span class="price i18n" data-en="[ Price ]" data-it="[ Prezzo ]">[ Price ]</span>
+    </div>
+    <div class="preset-card">
+      <div class="swatch"></div>
+      <h3>Kage</h3><span class="jp">影 — shadow</span>
+      <p class="i18n" data-en="High contrast, deep blacks — for the frames built on negative space." data-it="Alto contrasto, neri profondi — per gli scatti costruiti sullo spazio negativo.">High contrast, deep blacks — for the frames built on negative space.</p>
+      <span class="price i18n" data-en="[ Price ]" data-it="[ Prezzo ]">[ Price ]</span>
+    </div>
+    <div class="preset-card">
+      <div class="swatch"></div>
+      <h3>Yoru</h3><span class="jp">夜 — night</span>
+      <p class="i18n" data-en="Cool blues and low light, tuned for late trains and quiet streets." data-it="Blu freddi e luce scarsa, pensato per gli ultimi treni e le strade silenziose.">Cool blues and low light, tuned for late trains and quiet streets.</p>
+      <span class="price i18n" data-en="[ Price ]" data-it="[ Prezzo ]">[ Price ]</span>
+    </div>
+    <div class="preset-card">
+      <div class="swatch"></div>
+      <h3>Akari</h3><span class="jp">灯 — glow</span>
+      <p class="i18n" data-en="Warm interior tones — vending machines, konbini signs, corridor light." data-it="Toni caldi d'interni — distributori automatici, insegne dei konbini, luce dei corridoi.">Warm interior tones — vending machines, konbini signs, corridor light.</p>
+      <span class="price i18n" data-en="[ Price ]" data-it="[ Prezzo ]">[ Price ]</span>
+    </div>
+  </div>
+  <p class="preset-note i18n" data-en="Selling is not live yet — this section is a placeholder for when presets are ready to publish." data-it="La vendita non è ancora attiva — questa sezione è un segnaposto per quando i preset saranno pronti.">Selling is not live yet — this section is a placeholder for when presets are ready to publish.</p>
+</section>
+
+<script>
+const body=document.body;
+const navWords=document.querySelectorAll('.nav-word');
+const home=document.getElementById('view-home');
+const views=document.querySelectorAll('.view');
+const backBtn=document.getElementById('backBtn');
+const subnav=document.getElementById('subnav');
+const subnavBtns=subnav.querySelectorAll('button');
+
+/* Navigazione Home (Hover) */
+navWords.forEach(w=>{
+  w.addEventListener('mouseenter',()=>{
+    w.classList.add('hover');
+    home.classList.add('is-hovering');
+  });
+  w.addEventListener('mouseleave',()=>{
+    w.classList.remove('hover');
+    home.classList.remove('is-hovering');
+  });
+  w.addEventListener('click',()=>goTo(w.dataset.view));
+});
+
+/* Menu Hamburger e Tendina Mobile */
+const hamburger = document.getElementById('hamburgerBtn');
+const mobileDropdown = document.getElementById('mobileDropdown');
+const mobileBtns = mobileDropdown.querySelectorAll('button:not(#mobileLangToggle button)'); // Escludi i tasti lingua dalla navigazione
+
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('is-open');
+  mobileDropdown.classList.toggle('is-open');
+});
+
+function closeMobileMenu() {
+  hamburger.classList.remove('is-open');
+  mobileDropdown.classList.remove('is-open');
+}
+
+/* Transizione verso una Sottopagina */
+function goTo(name){
+  body.classList.add('sub-view');
+  body.classList.remove('on-home');
+  views.forEach(v=>{
+    v.classList.toggle('is-active', v.id==='view-'+name);
+  });
+  subnavBtns.forEach(b=>b.classList.toggle('is-active', b.dataset.view===name));
+  mobileBtns.forEach(b=> {
+    if(b.id !== 'mobileHomeBtn') {
+        b.classList.toggle('is-active', b.dataset.view===name)
+    }
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  closeMobileMenu();
+}
+
+subnavBtns.forEach(b=>b.addEventListener('click',()=>goTo(b.dataset.view)));
+mobileBtns.forEach(b=>{
+  if(b.id === 'mobileHomeBtn') {
+    b.addEventListener('click', goHome);
+  } else {
+    b.addEventListener('click',()=>goTo(b.dataset.view));
+  }
+});
+
+/* Transizione Perfetta verso la Home */
+function goHome(){
+  closeMobileMenu();
+  
+  // 1. Applica classe per sfumare dolcemente tutta l'intestazione e i contenuti
+  body.classList.add('is-exiting'); 
+  
+  // 2. Aspetta l'esatto tempo dell'animazione (400ms) prima di mostrare la Home
+  setTimeout(() => {
+    body.classList.remove('sub-view');
+    body.classList.remove('is-exiting');
+    body.classList.add('on-home');
+    
+    views.forEach(v => v.classList.remove('is-active'));
+    subnavBtns.forEach(b=>b.classList.remove('is-active'));
+    
+    window.scrollTo({top:0,behavior:'instant'}); // Riporta su istantaneamente da dietro le quinte
+  }, 400); 
+}
+backBtn.addEventListener('click',goHome);
+document.getElementById('homeMark').addEventListener('click',goHome);
+
+/* Cambio Lingua Sincronizzato (Desktop e Mobile) */
+const langBtns=document.querySelectorAll('.lang-toggle button, .mobile-lang-toggle button');
+const i18nEls=document.querySelectorAll('.i18n');
+langBtns.forEach(b=>{
+  b.addEventListener('click',()=>{
+    const lang=b.dataset.lang;
+    
+    // Aggiorna tutti i bottoni lingua (sia desktop che mobile)
+    langBtns.forEach(x=>x.classList.toggle('is-active', x.dataset.lang === lang));
+    
+    // Cambia il testo
+    i18nEls.forEach(el=>{ el.textContent = el.dataset[lang]; });
+  });
+});
+
+/* Intercettazione dello Scroll (Nasconde l'Header) */
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 60) {
+    body.classList.add('is-scrolled');
+  } else {
+    body.classList.remove('is-scrolled');
+  }
+});
+
+/* Slider Prima/Dopo */
+function initializeCompare(el){
+  const after=el.querySelector('.after');
+  const handle=el.querySelector('.handle');
+  let dragging=false;
+  let pct=Number(el.dataset.position || 50);
+  function apply(){
+    after.style.clipPath=`inset(0 ${100-pct}% 0 0)`;
+    handle.style.left=pct+'%';
+    el.dataset.position=pct;
+  }
+  function setPosFromX(clientX){
+    const r=el.getBoundingClientRect();
+    pct=((clientX-r.left)/r.width)*100;
+    pct=Math.max(0,Math.min(100,pct));
+    apply();
+  }
+  handle.addEventListener('pointerdown',e=>{
+    dragging=true;
+    handle.setPointerCapture(e.pointerId);
+    handle.focus();
+    e.preventDefault();
+  });
+  handle.addEventListener('pointermove',e=>{ if(dragging) setPosFromX(e.clientX); });
+  handle.addEventListener('pointerup',()=>dragging=false);
+  handle.addEventListener('pointercancel',()=>dragging=false);
+  handle.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'){ pct=Math.max(0,pct-4); apply(); e.preventDefault(); }
+    if(e.key==='ArrowRight'){ pct=Math.min(100,pct+4); apply(); e.preventDefault(); }
+    if(e.key==='Home'){ pct=0; apply(); e.preventDefault(); }
+    if(e.key==='End'){ pct=100; apply(); e.preventDefault(); }
+  });
+  apply();
+}
+
+document.querySelectorAll('.compare').forEach(initializeCompare);
+
+const lightbox=document.getElementById('lightbox');
+const lightboxCompare=document.getElementById('lightboxCompare');
+const lightboxClose=document.getElementById('lightboxClose');
+
+function closeLightbox(){
+  lightbox.classList.remove('is-open');
+  lightboxCompare.replaceChildren();
+}
+
+document.querySelectorAll('.compare').forEach(el=>{
+  el.addEventListener('click',e=>{
+    if(e.target.closest('.handle')) return;
+    const enlargedCompare=el.cloneNode(true);
+    lightboxCompare.replaceChildren(enlargedCompare);
+    initializeCompare(enlargedCompare);
+    lightbox.classList.add('is-open');
+  });
+});
+
+lightboxClose.addEventListener('click',closeLightbox);
+lightbox.addEventListener('click',e=>{
+  if(e.target===lightbox) closeLightbox();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeLightbox();
+});
+</script>
+
+</body>
+</html>
