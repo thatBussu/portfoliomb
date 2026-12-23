@@ -42,8 +42,82 @@
   --radius-md: 10px;
   --radius-lg: 16px;
   --ease-ink: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Shadow & Surface Helpers */
   --shadow-paper: 0 18px 50px -24px rgba(22, 20, 18, 0.14);
   --shadow-device: 0 24px 60px -22px rgba(22, 20, 18, 0.22), 0 4px 14px -4px rgba(22, 20, 18, 0.08);
+  --header-bg: rgba(246, 242, 234, 0.74);
+  --header-bg-scrolled: rgba(246, 242, 234, 0.94);
+  --header-border: rgba(221, 213, 199, 0.8);
+  --tinted-band: linear-gradient(180deg, rgba(236, 229, 216, 0.38) 0%, rgba(236, 229, 216, 0.56) 50%, rgba(236, 229, 216, 0.22) 100%);
+  --lang-bg: rgba(251, 249, 244, 0.7);
+  --watermark-ink: rgba(22, 20, 18, 0.028);
+  --grain-opacity: 0.036;
+  --grain-blend: multiply;
+  --device-bezel: #161412;
+
+  /* SVG Sumi-e Painting Tokens (Day / Washi) */
+  --svg-paper: #f6f2ea;
+  --svg-ink: #161412;
+  --svg-ink-cap: #181513;
+  --svg-torii: #b8291e;
+  --svg-torii-hi: #c93022;
+  --svg-torii-lo: #871911;
+  --svg-sun: #b8291e;
+  --svg-mtn-far: #2c2824;
+  --svg-mtn-mid: #1d1a17;
+  --svg-mtn-near: #161412;
+  --svg-enso-op: 0.09;
+  --svg-mist-op: 0.72;
+}
+
+/* ==================== DARK MODE · 夜墨 (Yoru Sumi-e) ==================== */
+[data-theme="dark"] {
+  --washi: #121110;
+  --washi-deep: #1a1816;
+  --washi-card: #1e1b18;
+  --washi-glass: rgba(18, 17, 16, 0.9);
+
+  --sumi-900: #f2ece1;
+  --sumi-700: #d6cec0;
+  --sumi-500: #a59c8f;
+  --sumi-400: #857d71;
+  --sumi-300: #696258;
+  --sumi-line: #2e2a25;
+  --sumi-line-strong: #433d36;
+
+  --torii: #e0483b;
+  --torii-deep: #f07265;
+  --torii-wash: rgba(224, 72, 59, 0.14);
+  --torii-border: rgba(224, 72, 59, 0.4);
+
+  --kitsune: #d8a566;
+  --kitsune-wash: rgba(216, 165, 102, 0.14);
+
+  --shadow-paper: 0 22px 54px -22px rgba(0, 0, 0, 0.6);
+  --shadow-device: 0 26px 64px -20px rgba(0, 0, 0, 0.72), 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+  --header-bg: rgba(18, 17, 16, 0.76);
+  --header-bg-scrolled: rgba(18, 17, 16, 0.94);
+  --header-border: rgba(46, 42, 37, 0.9);
+  --tinted-band: linear-gradient(180deg, rgba(28, 25, 22, 0.55) 0%, rgba(28, 25, 22, 0.85) 50%, rgba(28, 25, 22, 0.38) 100%);
+  --lang-bg: rgba(30, 27, 24, 0.85);
+  --watermark-ink: rgba(242, 236, 225, 0.032);
+  --grain-opacity: 0.04;
+  --grain-blend: soft-light;
+  --device-bezel: #090808;
+
+  /* SVG Sumi-e Painting Tokens (Night / Moonlit Torii & White Kitsune) */
+  --svg-paper: #121110;
+  --svg-ink: #cfc7ba;
+  --svg-ink-cap: #26221f;
+  --svg-torii: #e0483b;
+  --svg-torii-hi: #ef5a4c;
+  --svg-torii-lo: #a6251b;
+  --svg-sun: #f2ece1;
+  --svg-mtn-far: #7a7268;
+  --svg-mtn-mid: #534d46;
+  --svg-mtn-near: #2c2824;
+  --svg-enso-op: 0.12;
+  --svg-mist-op: 0.55;
 }
 
 /* ---------- Reset & Base ---------- */
@@ -69,6 +143,7 @@ body {
   line-height: 1.7;
   overflow-x: clip;
   min-height: 100vh;
+  transition: background-color 0.35s var(--ease-ink), color 0.35s var(--ease-ink);
 }
 
 img {
@@ -101,8 +176,8 @@ button {
   inset: 0;
   pointer-events: none;
   z-index: 90;
-  opacity: 0.036;
-  mix-blend-mode: multiply;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='washi'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23washi)'/%3E%3C/svg%3E");
 }
 
@@ -119,6 +194,10 @@ button {
   background: radial-gradient(circle, rgba(22, 20, 18, 0.038) 0%, rgba(184, 41, 30, 0.018) 42%, transparent 70%);
   pointer-events: none;
   z-index: 0;
+}
+
+[data-theme="dark"] .ink-ambient {
+  background: radial-gradient(circle, rgba(224, 72, 59, 0.075) 0%, rgba(242, 236, 225, 0.025) 42%, transparent 70%);
 }
 
 .container {
@@ -155,7 +234,7 @@ button {
   right: 0;
   z-index: 60;
   padding: 1.25rem 0;
-  background-color: rgba(246, 242, 234, 0.72);
+  background-color: var(--header-bg);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   transition: background-color 0.35s var(--ease-ink), padding 0.35s var(--ease-ink), border-color 0.35s ease;
@@ -163,9 +242,9 @@ button {
 }
 
 .site-header.is-scrolled {
-  background-color: rgba(246, 242, 234, 0.94);
+  background-color: var(--header-bg-scrolled);
   padding: 0.85rem 0;
-  border-bottom-color: rgba(221, 213, 199, 0.8);
+  border-bottom-color: var(--header-border);
 }
 
 .header-inner {
@@ -203,7 +282,7 @@ button {
 
 .brand:hover .hanko-seal {
   background-color: var(--torii);
-  color: var(--washi);
+  color: #faf7f1;
   transform: rotate(-3deg);
 }
 
@@ -280,8 +359,44 @@ button {
   border: 1px solid var(--sumi-line);
   border-radius: 999px;
   padding: 2px;
-  background: rgba(251, 249, 244, 0.7);
+  background: var(--lang-bg);
 }
+
+/* Theme Toggle Button (昼 / 夜) */
+.theme-toggle {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  border: 1px solid var(--sumi-line);
+  background: var(--lang-bg);
+  color: var(--sumi-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease, transform 0.35s var(--ease-ink);
+  flex-shrink: 0;
+}
+
+.theme-toggle:hover {
+  border-color: var(--torii);
+  color: var(--torii);
+  transform: rotate(-12deg);
+}
+
+.theme-toggle svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-toggle .icon-sun { display: none; }
+.theme-toggle .icon-moon { display: block; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
 .lang-switch button {
   font-size: 0.68rem;
@@ -319,7 +434,7 @@ button {
 
 .nav-linkedin:hover {
   background-color: var(--torii);
-  color: var(--washi);
+  color: #faf7f1;
   border-color: var(--torii);
 }
 
@@ -408,6 +523,12 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 1rem;
+}
+
+.mobile-drawer .drawer-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 /* ---------- Hero Section ---------- */
@@ -532,6 +653,7 @@ button {
 .btn-primary:hover {
   background-color: var(--torii);
   border-color: var(--torii);
+  color: #f6f2ea;
   transform: translateY(-2px);
 }
 
@@ -669,8 +791,28 @@ button {
   scroll-margin-top: 4.75rem;
 }
 
+/* Dark mode overrides for Kitsune sacred white coat & moonlit contrast */
+[data-theme="dark"] .sumie-painting .kitsune-fill {
+  fill: #ece5d8;
+  stroke: #26221f;
+}
+[data-theme="dark"] .sumie-painting .kitsune-ear-ink {
+  fill: #26221f;
+}
+[data-theme="dark"] .sumie-painting .kitsune-eye {
+  stroke: #26221f;
+}
+[data-theme="dark"] .sumie-painting .kitsune-nose {
+  fill: #26221f;
+}
+[data-theme="dark"] .sumie-painting .torii-cap {
+  fill: #2c2623;
+  stroke: rgba(242, 236, 225, 0.16);
+  stroke-width: 0.8;
+}
+
 .section--tinted {
-  background: linear-gradient(180deg, rgba(236, 229, 216, 0.38) 0%, rgba(236, 229, 216, 0.56) 50%, rgba(236, 229, 216, 0.22) 100%);
+  background: var(--tinted-band);
 }
 
 .section-header {
@@ -905,7 +1047,7 @@ button {
   bottom: -1.4rem;
   font-family: var(--font-jp);
   font-size: clamp(6rem, 12vw, 10rem);
-  color: rgba(22, 20, 18, 0.028);
+  color: var(--watermark-ink);
   pointer-events: none;
   line-height: 1;
   user-select: none;
@@ -1074,8 +1216,8 @@ button {
   position: relative;
   border-radius: 18px;
   overflow: hidden;
-  border: 5px solid var(--sumi-900);
-  background: var(--sumi-900);
+  border: 5px solid var(--device-bezel);
+  background: var(--device-bezel);
   box-shadow: var(--shadow-device);
   cursor: zoom-in;
   transition: transform 0.45s var(--ease-ink), box-shadow 0.45s ease;
@@ -1160,7 +1302,7 @@ button {
 .screen-tab.is-active {
   background: var(--torii);
   border-color: var(--torii);
-  color: var(--washi);
+  color: #faf7f1;
 }
 
 /* ---------- CV Section (Experience, Education, Skills) ---------- */
@@ -1468,7 +1610,7 @@ button {
   position: relative;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: var(--sumi-900);
+  background: #121110;
   border: 1px solid var(--sumi-line);
   border-radius: var(--radius-sm);
   touch-action: none;
@@ -1643,6 +1785,7 @@ button {
 
 .linkedin-cta:hover {
   background: var(--torii);
+  color: #f6f2ea;
   transform: translateY(-2px);
 }
 

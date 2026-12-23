@@ -8,6 +8,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    (function(){
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qp = params.get('theme');
+        var saved = localStorage.getItem('mb-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var active = (qp === 'dark' || qp === 'light') ? qp : (saved || (prefersDark ? 'dark' : 'light'));
+        if (active === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch(e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -42,6 +56,11 @@
           <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
 
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambia tema chiaro o scuro" aria-pressed="false" title="Tema chiaro / scuro">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+
         <a class="nav-linkedin" href="https://www.linkedin.com/in/manuelbussu/" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M8.34 17V10.67H6.23V17H8.34M7.28 9.79C8 9.79 8.48 9.31 8.48 8.72C8.47 8.11 8 7.65 7.3 7.65C6.59 7.65 6.13 8.11 6.13 8.72C6.13 9.31 6.58 9.79 7.27 9.79H7.28M17.77 17V13.38C17.77 11.44 16.73 10.54 15.35 10.54C14.23 10.54 13.73 11.15 13.45 11.59V10.67H11.34C11.37 11.27 11.34 17 11.34 17H13.45V13.47C13.45 13.28 13.46 13.09 13.52 12.96C13.67 12.59 14.01 12.2 14.59 12.2C15.34 12.2 15.65 12.77 15.65 13.61V17H17.77Z"/></svg>
           <span>LinkedIn</span>
@@ -63,9 +82,15 @@
     <a href="#fotografia"><span class="jp">写真</span><span data-i18n-it="Fotografia" data-i18n-en="Photography">Fotografia</span></a>
     <a href="#contatti"><span class="jp">ご縁</span><span data-i18n-it="Contatti" data-i18n-en="Contact">Contatti</span></a>
     <div class="drawer-footer">
-      <div class="lang-switch" role="group" aria-label="Lingua / Language">
-        <button type="button" data-lang="it" class="is-active" aria-pressed="true">IT</button>
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <div class="drawer-controls">
+        <div class="lang-switch" role="group" aria-label="Lingua / Language">
+          <button type="button" data-lang="it" class="is-active" aria-pressed="true">IT</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambia tema chiaro o scuro" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
       </div>
       <a class="linkedin-cta" href="https://www.linkedin.com/in/manuelbussu/" target="_blank" rel="noopener noreferrer" style="padding:0.7rem 1.4rem;font-size:0.75rem;">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M8.34 17V10.67H6.23V17H8.34M7.28 9.79C8 9.79 8.48 9.31 8.48 8.72C8.47 8.11 8 7.65 7.3 7.65C6.59 7.65 6.13 8.11 6.13 8.72C6.13 9.31 6.58 9.79 7.27 9.79H7.28M17.77 17V13.38C17.77 11.44 16.73 10.54 15.35 10.54C14.23 10.54 13.73 11.15 13.45 11.59V10.67H11.34C11.37 11.27 11.34 17 11.34 17H13.45V13.47C13.45 13.28 13.46 13.09 13.52 12.96C13.67 12.59 14.01 12.2 14.59 12.2C15.34 12.2 15.65 12.77 15.65 13.61V17H17.77Z"/></svg>
@@ -131,45 +156,45 @@
 
               <!-- Ink Mountain Gradients -->
               <linearGradient id="mtnFar" x1="280" y1="120" x2="280" y2="395" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#2c2824" stop-opacity="0.22"/>
-                <stop offset="65%" stop-color="#6e675e" stop-opacity="0.09"/>
-                <stop offset="100%" stop-color="#f6f2ea" stop-opacity="0"/>
+                <stop offset="0%" style="stop-color:var(--svg-mtn-far);stop-opacity:0.24"/>
+                <stop offset="65%" style="stop-color:var(--svg-mtn-far);stop-opacity:0.09"/>
+                <stop offset="100%" style="stop-color:var(--svg-paper);stop-opacity:0"/>
               </linearGradient>
 
               <linearGradient id="mtnMid" x1="240" y1="210" x2="240" y2="435" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#1d1a17" stop-opacity="0.46"/>
-                <stop offset="68%" stop-color="#4e4841" stop-opacity="0.16"/>
-                <stop offset="100%" stop-color="#f6f2ea" stop-opacity="0"/>
+                <stop offset="0%" style="stop-color:var(--svg-mtn-mid);stop-opacity:0.46"/>
+                <stop offset="68%" style="stop-color:var(--svg-mtn-mid);stop-opacity:0.16"/>
+                <stop offset="100%" style="stop-color:var(--svg-paper);stop-opacity:0"/>
               </linearGradient>
 
               <linearGradient id="mtnNear" x1="330" y1="305" x2="330" y2="475" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#161412" stop-opacity="0.82"/>
-                <stop offset="72%" stop-color="#2b2723" stop-opacity="0.24"/>
-                <stop offset="100%" stop-color="#f6f2ea" stop-opacity="0"/>
+                <stop offset="0%" style="stop-color:var(--svg-mtn-near);stop-opacity:0.82"/>
+                <stop offset="72%" style="stop-color:var(--svg-mtn-near);stop-opacity:0.24"/>
+                <stop offset="100%" style="stop-color:var(--svg-paper);stop-opacity:0"/>
               </linearGradient>
 
               <!-- Vermilion Torii Lacquer Gradient -->
               <linearGradient id="toriiRed" x1="215" y1="155" x2="365" y2="385" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#c93022"/>
-                <stop offset="55%" stop-color="#b4261c"/>
-                <stop offset="100%" stop-color="#871911"/>
+                <stop offset="0%" style="stop-color:var(--svg-torii-hi)"/>
+                <stop offset="55%" style="stop-color:var(--svg-torii)"/>
+                <stop offset="100%" style="stop-color:var(--svg-torii-lo)"/>
               </linearGradient>
 
-              <!-- Sun Wash -->
+              <!-- Sun / Moon Wash -->
               <radialGradient id="sunWash" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#b8291e" stop-opacity="0.18"/>
-                <stop offset="70%" stop-color="#b8291e" stop-opacity="0.08"/>
-                <stop offset="100%" stop-color="#b8291e" stop-opacity="0"/>
+                <stop offset="0%" style="stop-color:var(--svg-sun);stop-opacity:0.22"/>
+                <stop offset="70%" style="stop-color:var(--svg-sun);stop-opacity:0.09"/>
+                <stop offset="100%" style="stop-color:var(--svg-sun);stop-opacity:0"/>
               </radialGradient>
             </defs>
 
             <!-- Soft Vermilion Sun / Moon Disc -->
             <circle class="ink-fade ink-fade-1" cx="382" cy="134" r="68" fill="url(#sunWash)"/>
-            <circle class="ink-fade ink-fade-1" cx="382" cy="134" r="44" fill="#b8291e" fill-opacity="0.10" filter="url(#sumiBrush)"/>
+            <circle class="ink-fade ink-fade-1" cx="382" cy="134" r="44" style="fill:var(--svg-sun);fill-opacity:0.12;" filter="url(#sumiBrush)"/>
 
             <!-- Subtle Sumi-e Enso Circle (円相) -->
             <path class="ink-draw" d="M 304 64 C 415 56, 496 146, 488 262 C 481 368, 392 448, 276 444 C 166 440, 86 355, 95 248 C 102 158, 174 84, 266 70"
-                  stroke="#161412" stroke-opacity="0.09" stroke-width="11" stroke-linecap="round" filter="url(#sumiBrush)"/>
+                  style="stroke:var(--svg-ink);stroke-opacity:var(--svg-enso-op);" stroke-width="11" stroke-linecap="round" filter="url(#sumiBrush)"/>
 
             <!-- Far Misty Mountain Ridge (Suibokuga) -->
             <path class="ink-fade ink-fade-1" filter="url(#inkWash)"
@@ -182,13 +207,13 @@
                   fill="url(#mtnMid)"/>
 
             <!-- Mist Band separating mountains & foreground -->
-            <ellipse class="ink-fade ink-fade-2" cx="280" cy="368" rx="235" ry="34" fill="#f6f2ea" fill-opacity="0.72" filter="url(#softMist)"/>
+            <ellipse class="ink-fade ink-fade-2" cx="280" cy="368" rx="235" ry="34" style="fill:var(--svg-paper);fill-opacity:var(--svg-mist-op);" filter="url(#softMist)"/>
 
             <!-- ====== VERMILION TORII GATE (鳥居) ====== -->
             <g class="ink-fade ink-fade-3" filter="url(#sumiBrush)">
               <!-- Kasagi (Top curved roof beam with upturned ends) -->
-              <path d="M 164 196 C 218 206, 338 206, 396 192 C 399 199, 394 208, 382 211 C 328 220, 224 220, 174 211 C 164 209, 161 202, 164 196 Z"
-                    fill="#181513" fill-opacity="0.9"/>
+              <path class="torii-cap" d="M 164 196 C 218 206, 338 206, 396 192 C 399 199, 394 208, 382 211 C 328 220, 224 220, 174 211 C 164 209, 161 202, 164 196 Z"
+                    fill="#181513" fill-opacity="0.92"/>
               <!-- Shimaki (Vermilion upper beam beneath Kasagi) -->
               <path d="M 176 209 C 228 217, 326 217, 382 208 L 377 221 C 325 228, 229 228, 181 221 Z"
                     fill="url(#toriiRed)"/>
@@ -196,19 +221,19 @@
               <path d="M 190 248 C 242 252, 314 252, 368 247 L 366 260 C 314 264, 242 264, 192 260 Z"
                     fill="url(#toriiRed)"/>
               <!-- Gakuzuka (Center tablet) -->
-              <rect x="272" y="220" width="14" height="32" rx="1.5" fill="#181513" fill-opacity="0.88"/>
-              <rect x="275.5" y="224" width="7" height="24" rx="1" fill="#b8291e" fill-opacity="0.85"/>
+              <rect class="torii-cap" x="272" y="220" width="14" height="32" rx="1.5" fill="#181513" fill-opacity="0.9"/>
+              <rect x="275.5" y="224" width="7" height="24" rx="1" style="fill:var(--svg-torii);" fill-opacity="0.9"/>
               <!-- Left Hashira Pillar -->
               <path d="M 220 218 L 235 218 L 228 386 L 211 386 Z" fill="url(#toriiRed)"/>
               <!-- Left Nemaki Base -->
-              <path d="M 207 372 L 231 372 L 233 390 L 205 390 Z" fill="#181513" fill-opacity="0.88"/>
+              <path class="torii-cap" d="M 207 372 L 231 372 L 233 390 L 205 390 Z" fill="#181513" fill-opacity="0.9"/>
               <!-- Right Hashira Pillar -->
               <path d="M 323 218 L 338 218 L 345 386 L 328 386 Z" fill="url(#toriiRed)"/>
               <!-- Right Nemaki Base -->
-              <path d="M 325 372 L 349 372 L 351 390 L 323 390 Z" fill="#181513" fill-opacity="0.88"/>
+              <path class="torii-cap" d="M 325 372 L 349 372 L 351 390 L 323 390 Z" fill="#181513" fill-opacity="0.9"/>
               <!-- Subtle Wedge Caps (Kusabi) -->
-              <rect x="215" y="245" width="24" height="4" fill="#181513" fill-opacity="0.72"/>
-              <rect x="319" y="245" width="24" height="4" fill="#181513" fill-opacity="0.72"/>
+              <rect class="torii-cap" x="215" y="245" width="24" height="4" fill="#181513" fill-opacity="0.78"/>
+              <rect class="torii-cap" x="319" y="245" width="24" height="4" fill="#181513" fill-opacity="0.78"/>
             </g>
 
             <!-- Near Sumi Hill Slope -->
@@ -219,57 +244,57 @@
             <!-- Expressive Sumi-e Ground Brushstroke -->
             <path class="ink-draw ink-draw-delay-1" filter="url(#sumiBrush)"
                   d="M 68 418 C 165 392, 275 396, 378 388 C 430 384, 476 374, 514 362"
-                  stroke="#161412" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.78"/>
+                  style="stroke:var(--svg-ink);" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.78"/>
 
             <!-- ====== SEATED SUMI-E KITSUNE (狐) — Elegant minimalist brush silhouette on the ridge ====== -->
             <g class="ink-fade ink-fade-4" transform="translate(366, 268)" filter="url(#sumiBrush)">
               <!-- Sweeping Brushstroke Fox Tail (Fluid tapered ink wash curve) -->
-              <path d="M 48 111 C 74 110, 97 92, 102 64 C 106 42, 95 26, 86 24 C 79 34, 82 54, 72 74 C 65 88, 56 97, 46 102 Z"
+              <path class="kitsune-fill" d="M 48 111 C 74 110, 97 92, 102 64 C 106 42, 95 26, 86 24 C 79 34, 82 54, 72 74 C 65 88, 56 97, 46 102 Z"
                     fill="#f6f2ea" stroke="#161412" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
               <!-- Vermilion flame-tip whisper on tail -->
               <path d="M 86 25 C 94 28, 101 39, 100 54 C 91 49, 84 38, 86 25 Z"
-                    fill="#b8291e" fill-opacity="0.82"/>
+                    style="fill:var(--svg-torii);" fill-opacity="0.86"/>
 
               <!-- Kitsune Slender Seated Body -->
-              <path d="M 27 112 C 25 90, 29 66, 37 51 C 42 42, 50 43, 55 54 C 61 70, 62 93, 53 112 Z"
+              <path class="kitsune-fill" d="M 27 112 C 25 90, 29 66, 37 51 C 42 42, 50 43, 55 54 C 61 70, 62 93, 53 112 Z"
                     fill="#f6f2ea" stroke="#161412" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 
               <!-- Slender Neck & Poised Fox Head facing left toward the Torii -->
-              <path d="M 38 51 C 29 50, 17 47, 10 43 C 17 37, 26 32, 37 31 C 46 31, 53 37, 52 46 C 51 51, 45 52, 38 51 Z"
+              <path class="kitsune-fill" d="M 38 51 C 29 50, 17 47, 10 43 C 17 37, 26 32, 37 31 C 46 31, 53 37, 52 46 C 51 51, 45 52, 38 51 Z"
                     fill="#f6f2ea" stroke="#161412" stroke-width="2.9" stroke-linejoin="round"/>
 
               <!-- Crisp Pointed Fox Ears -->
-              <path d="M 35 32 L 31 12 L 43 29 Z" fill="#161412"/>
-              <path d="M 42 31 L 50 11 L 53 33 Z" fill="#161412"/>
-              <path d="M 45 29 L 49 17 L 51 30 Z" fill="#b8291e" fill-opacity="0.85"/>
+              <path class="kitsune-ear-ink" d="M 35 32 L 31 12 L 43 29 Z" fill="#161412"/>
+              <path class="kitsune-ear-ink" d="M 42 31 L 50 11 L 53 33 Z" fill="#161412"/>
+              <path d="M 45 29 L 49 17 L 51 30 Z" style="fill:var(--svg-torii);" fill-opacity="0.9"/>
 
               <!-- Delicate Calm Slanted Fox Eye & Nose Tip -->
-              <path d="M 25 40 Q 29 38, 33 40" stroke="#161412" stroke-width="1.8" stroke-linecap="round"/>
-              <circle cx="11" cy="43" r="1.6" fill="#161412"/>
+              <path class="kitsune-eye" d="M 25 40 Q 29 38, 33 40" stroke="#161412" stroke-width="1.8" stroke-linecap="round"/>
+              <circle class="kitsune-nose" cx="11" cy="43" r="1.6" fill="#161412"/>
 
               <!-- Vermilion Maedare Shrine Bib / Collar (赤い前掛け) -->
               <path d="M 33 52 Q 42 58, 52 51 L 48 67 Q 41 72, 35 66 Z"
-                    fill="#b8291e"/>
+                    style="fill:var(--svg-torii);"/>
 
               <!-- Delicate Front Paws resting on the ridge -->
-              <path d="M 29 112 L 22 113 M 41 112 L 35 113" stroke="#161412" stroke-width="2.8" stroke-linecap="round"/>
+              <path class="kitsune-eye" d="M 29 112 L 22 113 M 41 112 L 35 113" stroke="#161412" stroke-width="2.8" stroke-linecap="round"/>
             </g>
 
             <!-- Overhanging Sparse Sumi-e Pine Branch (Top Left) -->
             <g class="ink-draw ink-draw-delay-2" filter="url(#sumiBrush)">
               <path d="M 22 122 C 74 114, 118 128, 166 116 C 184 111, 200 104, 212 96"
-                    stroke="#161412" stroke-width="4" stroke-linecap="round" stroke-opacity="0.82"/>
+                    style="stroke:var(--svg-ink);" stroke-width="4" stroke-linecap="round" stroke-opacity="0.82"/>
               <path d="M 88 119 C 102 104, 118 96, 134 94"
-                    stroke="#161412" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.72"/>
+                    style="stroke:var(--svg-ink);" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.72"/>
               <!-- Pine Needle Clusters (Sumi strokes) -->
               <path d="M 118 94 L 106 82 M 122 93 L 118 77 M 126 93 L 130 78 M 130 94 L 142 84"
-                    stroke="#161412" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.75"/>
+                    style="stroke:var(--svg-ink);" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.75"/>
               <path d="M 164 114 L 154 100 M 168 113 L 168 96 M 173 113 L 182 99 M 196 102 L 194 87 M 202 100 L 212 88"
-                    stroke="#161412" stroke-width="1.7" stroke-linecap="round" stroke-opacity="0.72"/>
+                    style="stroke:var(--svg-ink);" stroke-width="1.7" stroke-linecap="round" stroke-opacity="0.72"/>
             </g>
 
             <!-- Floating Falling Vermilion Leaf / Petal Accents -->
-            <g class="ink-fade ink-fade-4" fill="#b8291e" fill-opacity="0.78">
+            <g class="ink-fade ink-fade-4" style="fill:var(--svg-torii);" fill-opacity="0.82">
               <ellipse cx="148" cy="248" rx="4.2" ry="1.9" transform="rotate(-28 148 248)"/>
               <ellipse cx="445" cy="212" rx="3.8" ry="1.7" transform="rotate(24 445 212)"/>
               <ellipse cx="292" cy="316" rx="3.4" ry="1.5" transform="rotate(-14 292 316)"/>
@@ -277,8 +302,8 @@
 
             <!-- Traditional Artist Hanko Seal inside the painting -->
             <g class="ink-fade ink-fade-4" transform="translate(86, 444)">
-              <rect x="0" y="0" width="26" height="26" rx="2.5" stroke="#b8291e" stroke-width="1.6" fill="none" opacity="0.85"/>
-              <text x="13" y="18.5" text-anchor="middle" fill="#b8291e" font-family="'Shippori Mincho', serif" font-size="14" font-weight="600" opacity="0.88">狐</text>
+              <rect x="0" y="0" width="26" height="26" rx="2.5" style="stroke:var(--svg-torii);" stroke-width="1.6" fill="none" opacity="0.88"/>
+              <text x="13" y="18.5" text-anchor="middle" style="fill:var(--svg-torii);" font-family="'Shippori Mincho', serif" font-size="14" font-weight="600" opacity="0.92">狐</text>
             </g>
           </svg>
         </div>
@@ -293,8 +318,8 @@
     <!-- Sumi-e Brushstroke Divider -->
     <div class="brush-divider" aria-hidden="true">
       <svg viewBox="0 0 1100 18" preserveAspectRatio="none">
-        <path d="M 10 9 C 190 3, 390 14, 580 8 C 770 3, 940 12, 1090 9" stroke="#161412" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.55"/>
-        <path d="M 180 11 C 420 7, 680 11, 920 8" stroke="#b8291e" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.45"/>
+        <path d="M 10 9 C 190 3, 390 14, 580 8 C 770 3, 940 12, 1090 9" style="stroke:var(--svg-ink);" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.55"/>
+        <path d="M 180 11 C 420 7, 680 11, 920 8" style="stroke:var(--svg-torii);" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.45"/>
       </svg>
     </div>
 
@@ -898,7 +923,7 @@
     <!-- Sumi-e Brushstroke Divider -->
     <div class="brush-divider" aria-hidden="true">
       <svg viewBox="0 0 1100 18" preserveAspectRatio="none">
-        <path d="M 20 9 C 240 13, 460 4, 690 10 C 860 14, 980 6, 1085 9" stroke="#161412" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.55"/>
+        <path d="M 20 9 C 240 13, 460 4, 690 10 C 860 14, 980 6, 1085 9" style="stroke:var(--svg-ink);" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.55"/>
       </svg>
     </div>
 

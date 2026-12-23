@@ -14,6 +14,46 @@
 
   let currentLang = 'it';
 
+  /* ---------- 0. Theme Toggle (Light Washi / Dark Yoru Sumi-e) ---------- */
+  const themeButtons = document.querySelectorAll('[data-theme-toggle]');
+
+  function isDarkTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark';
+  }
+
+  function syncThemeButtons() {
+    const dark = isDarkTheme();
+    const label = dark
+      ? (currentLang === 'it' ? 'Passa alla modalità chiara' : 'Switch to light mode')
+      : (currentLang === 'it' ? 'Passa alla modalità scura' : 'Switch to dark mode');
+
+    themeButtons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(dark));
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+    });
+  }
+
+  function setTheme(theme) {
+    if (theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    try {
+      localStorage.setItem('mb-theme', theme);
+    } catch (_) {}
+    syncThemeButtons();
+  }
+
+  themeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setTheme(isDarkTheme() ? 'light' : 'dark');
+    });
+  });
+
+  syncThemeButtons();
+
   /* ---------- 1. Bilingual IT / EN Switcher ---------- */
   const langButtons = document.querySelectorAll('.lang-switch button');
   const i18nNodes = document.querySelectorAll('[data-i18n-it][data-i18n-en]');
@@ -55,6 +95,7 @@
     });
 
     updateGalleryButtonLabel();
+    syncThemeButtons();
   }
 
   langButtons.forEach((btn) => {
