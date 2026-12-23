@@ -1,899 +1,1060 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Manuel Bussu</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Shippori+Mincho:wght@400;600&display=swap');
-
-:root{
-  --paper:#f7f4ee;
-  --paper-dim:#efeae1;
-  --ink:#33302a;
-  --ink-soft:#635f57;
-  --ink-faint:#a29c90;
-  --red:#a91429;
-  --red-deep:#6e0d1c;
-  --line:#dcd5c8;
-  --dur:.7s;
-}
-
-*{margin:0;padding:0;box-sizing:border-box;}
-html{scroll-behavior:smooth;}
-body{
-  background:var(--paper);
-  color:var(--ink);
-  font-family:'Jost',sans-serif;
-  font-weight:300;
-  overflow-x:hidden;
-  min-height:100vh;
-}
-
-/* film grain */
-.grain{
-  position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.045;mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* ---------- shell / nav chrome ---------- */
-.header-scrim {
-  position: fixed;
-  top: -5rem; 
-  left: -50vw;
-  width: 220vw;
-  height: 17rem; 
-  z-index: 30;
-  pointer-events: none;
-  background-image: url("pennellata.png"); 
-  background-size: 100% 100%; 
-  background-repeat: no-repeat;
-  background-position: center;
-  /* Transizione invisibile/visibile morbida */
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s;
-}
-body.sub-view .header-scrim {
-  visibility: visible;
-  opacity: 1;
-}
-
-.corner-mark{
-  position:fixed;top:2.2rem;left:2.4rem;z-index:41;
-  font-family:'Jost',sans-serif;font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
-  background:none;border:none;cursor:pointer;
-  color:var(--ink);transition:color .4s ease;
-  display:inline-block;min-width:3.6em;text-align:left;
-}
-.corner-mark .txt-en{display:inline-block;transition:opacity .4s ease, filter .4s ease;}
-.corner-mark .txt-jp{
-  position:absolute;left:0;top:0;opacity:0;filter:blur(2px);
-  font-family:'Shippori Mincho',serif;text-transform:none;letter-spacing:.1em;font-size:.85rem;
-  color:var(--red);white-space:nowrap;transition:opacity .4s ease, filter .4s ease;
-}
-.corner-mark:hover{color:var(--red);}
-.corner-mark:hover .txt-en{opacity:0;filter:blur(2px);}
-.corner-mark:hover .txt-jp{opacity:1;filter:blur(0);}
-body.sub-view .corner-mark{color:var(--paper);}
-body.sub-view .corner-mark:hover{color:var(--red);}
-
-.back-btn{
-  position:fixed;top:2.1rem;right:2.4rem;z-index:41;
-  display:inline-flex; align-items:center; gap:.6rem;
-  background:none;border:none;cursor:pointer;
-  font-family:'Jost',sans-serif;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;
-  color:rgba(247,244,238,.65);
-  /* Transizione invisibile/visibile morbida */
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.4s ease, visibility 0.4s;
-}
-body.sub-view .back-btn {
-  visibility: visible;
-  opacity: 1;
-}
-.back-btn .arrow{display:inline-block;transform:translateX(0);transition:transform .3s;}
-.back-btn:hover .arrow{transform:translateX(-4px);}
-.back-btn:hover{color:var(--red);}
-.back-btn .txt-en{position:relative;display:inline-block;transition:opacity .4s ease, filter .4s ease;}
-.back-btn .txt-jp{
-  position:absolute;left:2.05rem;top:50%;transform:translateY(-50%);
-  opacity:0;filter:blur(2px);
-  font-family:'Shippori Mincho',serif;text-transform:none;letter-spacing:.1em;font-size:.85rem;
-  color:var(--red);white-space:nowrap;transition:opacity .4s ease, filter .4s ease;
-}
-.back-btn:hover .txt-en{opacity:0;filter:blur(2px);}
-.back-btn:hover .txt-jp{opacity:1;filter:blur(0);}
-
-/* persistent mini-nav on sub-views — the active section stays resolved in JP/red */
-.subnav{
-  position:fixed;top:2.15rem;left:50%;transform:translateX(-50%);z-index:41;
-  display:flex; gap:2.2rem;
-  /* Transizione invisibile/visibile morbida */
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s;
-}
-body.sub-view .subnav {
-  visibility: visible;
-  opacity: 1;
-}
-.subnav button{
-  position:relative;background:none;border:none;cursor:pointer;padding:.2em 0;
-  font-family:'Jost',sans-serif;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
-  color:rgba(247,244,238,.55);transition:color .4s ease;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.subnav button .en{
-  display:inline-block;
-  transition:opacity .4s ease, filter .4s ease;
-  white-space:nowrap;
-}
-.subnav button .jp{
-  position:absolute; left:50%; top:50%; transform:translate(-50%, -50%);
-  font-family:'Shippori Mincho',serif; text-transform:none; letter-spacing:.1em; font-size:.85rem;
-  color:var(--red);
-  opacity:0; filter:blur(2px);
-  transition:opacity .4s ease, filter .4s ease;
-  white-space:nowrap; z-index:2;
-}
-/* Hover effect menu superiore */
-.subnav button:hover .en { opacity:0; filter:blur(2px); }
-.subnav button:hover .jp { opacity:1; filter:blur(0); }
-
-/* Stato Attivo (Pagina Corrente) */
-.subnav button.is-active { color:var(--red); }
-.subnav button.is-active .en { opacity:0; }
-.subnav button.is-active .jp { opacity:1; filter:blur(0); }
-
-.subnav button::after{
-  content:'';position:absolute;left:0;right:0;bottom:-.4rem;height:1px;background:var(--red);
-  transform:scaleX(0);transition:transform .4s ease;
-}
-.subnav button.is-active::after{transform:scaleX(1);}
-
-/* toggle per la lingua — cambia solamente il body */
-.lang-toggle{
-  position:fixed;bottom:2rem;right:2.4rem;z-index:40;
-  display:flex;align-items:center;gap:.5rem;
-}
-.lang-toggle button{
-  background:none;border:none;cursor:pointer;
-  font-family:'Jost',sans-serif;font-size:.68rem;letter-spacing:.24em;
-  color:var(--ink-faint);transition:color .35s ease;
-}
-.lang-toggle button:hover{color:var(--ink);}
-.lang-toggle button.is-active{color:var(--red);}
-.lang-toggle .sep{color:var(--line);font-size:.68rem;}
-
-/* ---------- HOME ---------- */
-#view-home{
-  position:relative;z-index:5;
-  min-height:100vh;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:clamp(1.2rem,4vh,2.4rem);
-  padding:2rem;
-  /* Transizione per sfumatura fluida in uscita */
-  opacity: 1;
-  pointer-events: auto;
-  transition: opacity 0.4s ease, visibility 0.4s;
-}
-body.sub-view #view-home {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  position: absolute;
-  top: 0; left: 0; width: 100%;
-}
-.nav-word{
-  position:relative;
-  background:none;border:none;cursor:pointer;
-  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;
-  font-size:clamp(2.4rem,7.4vw,5.2rem);
-  letter-spacing:.06em;
-  color:var(--ink);
-  padding:.25em .3em;
-  line-height:1;
-  min-width:1em;
-  text-align:center;
-  transition:color .5s ease, letter-spacing .5s ease;
-}
-.nav-word .ink-brush {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 180%;
-  height: 3.5em; 
-  transform: translate(-50%, -50%) scaleX(0.8) scaleY(0.85);
-  opacity: 0;
-  z-index: 1; 
-  pointer-events: none;
-  transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
-  background-image: url("pennellata.png"); 
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-.nav-word.hover .ink-brush{opacity:1;transform:translate(-50%,-50%) scaleX(1) scaleY(1);}
-.nav-word .txt{position:relative;display:inline-block;z-index:2;}
-.nav-word .txt-en,.nav-word .txt-jp{
-  transition:opacity .55s ease, filter .55s ease;
-}
-.nav-word .txt-en{opacity:1;filter:blur(0);}
-.nav-word .txt-jp{
-  position:absolute;left:50%;top:50%;
-  transform:translate(-50%,-50%);
-  opacity:0;filter:blur(2px);
-  font-family:'Shippori Mincho',serif;font-style:normal;font-weight:500;
-  white-space:nowrap;color:var(--red);
-}
-.nav-word.hover .txt-en{opacity:0;filter:blur(2px);}
-.nav-word.hover .txt-jp{opacity:1;filter:blur(0);}
-.nav-word.hover{letter-spacing:.1em;}
-#view-home.is-hovering .nav-word:not(.hover){color:var(--ink-faint);}
-
-.nav-rule{width:1px;height:clamp(1.6rem,4vh,2.6rem);background:var(--line);}
-
-/* ---------- SUB VIEWS ---------- */
-.view{
-  position:relative;z-index:5;
-  min-height:100vh;
-  /* PADDING TOP per scoprire i testi rossi sotto la pennellata */
-  padding: 13rem 6vw 6rem;
-  display: none;
-}
-body.sub-view .view.is-active{
-  display: block;
-  animation: rise 0.6s ease forwards;
-}
-@keyframes rise{
-  from{opacity:0; transform:translateY(14px);}
-  to{opacity:1; transform:translateY(0);}
-}
-
-.view-head{margin-bottom:clamp(2.4rem,6vh,4.5rem);}
-.view-head .jp-tag{
-  font-family:'Shippori Mincho',serif;color:var(--red);font-size:.95rem;letter-spacing:.35em;
-  display:block;margin-bottom:.6rem;
-}
-.view-head h1{
-  font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;
-  font-size:clamp(2.4rem,6vw,4rem);letter-spacing:.02em;
-}
-.view-head .rule{width:3.2rem;height:1px;background:var(--red);margin-top:1.4rem;}
-
-/* ---------- ABOUT ---------- */
-#view-about .about-grid{
-  display:grid;grid-template-columns:1fr;gap:2.4rem;max-width:640px;
-}
-#view-about p{
-  font-size:1.05rem;line-height:1.9;color:var(--ink-soft);font-weight:300;
-}
-#view-about p.edit-me{
-  border-left:1px solid var(--line);padding-left:1.2rem;font-style:italic;
-  font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--ink);
-}
-.about-meta{display:flex;gap:2.4rem;margin-top:2.6rem;flex-wrap:wrap;}
-.about-meta div{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
-.about-meta div b{display:block;font-family:'Shippori Mincho',serif;color:var(--ink);font-size:.95rem;letter-spacing:.05em;text-transform:none;margin-top:.35rem;}
-
-/* ---------- PICTURES / compare slider ---------- */
-.gallery{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:3.2rem 2.4rem;
-}
-.compare{
-  position:relative;aspect-ratio:4/5;overflow:hidden;background:#111;
-  border:1px solid var(--line);
-  touch-action:none;
-}
-.compare img,.compare .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none;}
-.compare .after{clip-path:inset(0 50% 0 0);}
-.compare .handle{
-  position:absolute;top:0;bottom:0;left:50%;width:2.4rem;
-  transform:translateX(-50%);
-  cursor:ew-resize;
-  background:none;border:none;padding:0;
-  display:flex;align-items:center;justify-content:center;
-}
-.compare .handle::before{
-  content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;
-  background:var(--paper);transform:translateX(-.5px);
-}
-.compare .handle .grip{
-  position:relative;width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--paper);
-  background:rgba(20,19,17,.4);backdrop-filter:blur(2px);
-  display:flex;align-items:center;justify-content:center;
-  color:var(--paper);font-size:.9rem;
-  transition:background .3s ease, transform .2s ease;
-}
-.compare .handle:hover .grip,.compare .handle:focus-visible .grip{background:var(--red);transform:scale(1.08);}
-.compare .handle:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:50%;}
-.compare .tag{
-  position:absolute;bottom:.9rem;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--paper);
-  z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.5);
-}
-.compare .tag.raw{left:.9rem;}
-.compare .tag.edit{right:.9rem;}
-
-.lightbox{
-  position:fixed;inset:0;z-index:70;
-  display:none;align-items:center;justify-content:center;
-  padding:2rem;background:rgba(20,19,17,.9);cursor:zoom-out;
-}
-.lightbox.is-open{display:flex;}
-.lightbox .compare{width:min(90vw,900px);max-height:86vh;box-shadow:0 1rem 3rem rgba(0,0,0,.35);}
-.lightbox-close{
-  position:absolute;top:1.4rem;right:1.6rem;
-  border:0;background:none;color:var(--paper);font-size:2rem;font-weight:300;cursor:pointer;
-}
-
-/* ---------- PRESETS ---------- */
-.preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2.2rem;}
-.preset-card{
-  border:1px solid var(--line);padding:2.2rem 1.8rem;position:relative;overflow:hidden;
-  transition:border-color .4s ease;
-}
-.preset-card:hover{border-color:var(--red);}
-.preset-card .swatch{
-  height:5.5rem;margin-bottom:1.6rem;background:linear-gradient(135deg,#1c1c1c,#514c44);
-  position:relative;
-}
-.preset-card .swatch::after{content:'';position:absolute;inset:0;background:linear-gradient(200deg,transparent 50%,rgba(169,20,41,.4));mix-blend-mode:multiply;}
-.preset-card h3{
-  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;font-size:1.7rem;
-}
-.preset-card .jp{font-family:'Shippori Mincho',serif;color:var(--red);font-size:.85rem;letter-spacing:.15em;display:block;margin:.3rem 0 1rem;}
-.preset-card p{font-size:.85rem;color:var(--ink-soft);line-height:1.7;margin-bottom:1.4rem;}
-.preset-card .price{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);}
-.preset-note{margin-top:3rem;font-size:.78rem;color:var(--ink-faint);letter-spacing:.02em;max-width:520px;}
-
-
-/* ----- TRANSIZIONE FLUIDA RITORNO ALLA HOME (Uscita) ----- */
-body.is-exiting .header-scrim,
-body.is-exiting .subnav,
-body.is-exiting .back-btn,
-body.is-exiting .hamburger {
-  opacity: 0 !important;
-  visibility: hidden !important;
-}
-
-body.is-exiting .view.is-active {
-  animation: fall 0.4s ease forwards !important;
-}
-
-@keyframes fall {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(14px); }
-}
-
-
-/* ----- SCOMPARSA HEADER ALLO SCROLL ----- */
-body.is-scrolled .header-scrim {
-  opacity: 0; transform: translateY(-20px); pointer-events: none;
-}
-body.is-scrolled .subnav {
-  opacity: 0; transform: translate(-50%, -20px); pointer-events: none;
-}
-body.is-scrolled .back-btn, body.is-scrolled .corner-mark {
-  opacity: 0; pointer-events: none;
-}
-
-/* ----- MENU A TENDINA ----- */
-.hamburger {
-  position: fixed; top: 2rem; right: 2.4rem; z-index: 50;
-  display: none; flex-direction: column; gap: 6px;
-  background: none; border: none; cursor: pointer;
-  opacity: 0; transition: opacity 0.4s ease;
-}
-.hamburger span {
-  display: block; width: 28px; height: 1px; background: var(--paper);
-  transition: 0.3s ease;
-}
-/* Trasformazione in 'X' quando cliccato */
-.hamburger.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); background: var(--ink); }
-.hamburger.is-open span:nth-child(2) { opacity: 0; }
-.hamburger.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); background: var(--ink); }
-/* Colore scuro se lo sfondo diventa chiaro (durante lo scroll) */
-body.is-scrolled .hamburger span { background: var(--ink); }
-
-
-/* ----- STILE MENU A TENDINA (MOBILE) ----- */
-.mobile-dropdown {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
-  background: var(--paper); z-index: 45;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.5rem; /* Più spazio tra i bottoni per la pennellata */
-  opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
-}
-.mobile-dropdown.is-open { opacity: 1; pointer-events: auto; }
-
-/* Selezioniamo solo i bottoni principali, esclusi quelli della lingua */
-.mobile-dropdown > button {
-  background: none; border: none; cursor: pointer;
-  font-family: 'Jost', sans-serif; font-size: 1.2rem; letter-spacing: 0.2em; text-transform: uppercase;
-  position: relative;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-
-/* Pennellata fissa SEMPRE VISIBILE dietro le voci mobile */
-.mobile-dropdown > button::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 180%; 
-  height: 3.8em; 
-  transform: translate(-50%, -50%);
-  z-index: 1;
-  pointer-events: none;
-  background-image: url("pennellata.png"); 
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-.mobile-dropdown > button .en {
-  display: inline-block;
-  transition: opacity 0.4s ease, filter 0.4s ease;
-  white-space: nowrap;
-  position: relative;
-  z-index: 2;
-  color: var(--paper); /* IMPORTANTE: Testo chiaro perché la pennellata è nera! */
-}
-
-.mobile-dropdown > button .jp {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  font-family: 'Shippori Mincho', serif; text-transform: none; letter-spacing: .1em; font-size: 1.1rem;
-  color: var(--red);
-  opacity: 0; filter: blur(2px);
-  transition: opacity 0.4s ease, filter 0.4s ease;
-  white-space: nowrap; z-index: 2;
-}
-
-/* Hover effect menu mobile */
-.mobile-dropdown > button:hover .en { opacity: 0; filter: blur(2px); }
-.mobile-dropdown > button:hover .jp { opacity: 1; filter: blur(0); }
-
-/* Stato Attivo menu mobile */
-.mobile-dropdown > button.is-active .en { opacity: 0; }
-.mobile-dropdown > button.is-active .jp { opacity: 1; filter: blur(0); }
-
-/* Toggle lingua dentro il menu mobile */
-.mobile-lang-toggle {
-  display: flex; align-items: center; gap: 0.8rem; margin-top: 1rem;
-}
-.mobile-lang-toggle button {
-  background: none; border: none; cursor: pointer;
-  font-size: 0.9rem; color: var(--ink-faint); font-family: 'Jost', sans-serif;
-  letter-spacing: 0.2em; display: inline;
-}
-.mobile-lang-toggle button:hover { color: var(--ink); }
-.mobile-lang-toggle button.is-active { color: var(--red); }
-.mobile-lang-toggle .sep { color: var(--line); font-size: 0.9rem; }
-
-
-/* ----- LOGICA DI APPARIZIONE RESPONSIVE ----- */
-@media (max-width: 768px) {
-  .view{padding:11rem 6vw 5rem;} 
-  .corner-mark{top:1.4rem;left:1.4rem;}
-  .back-btn{top:1.5rem;right:1.4rem;}
-  .nav-word{font-size:clamp(2rem,10vw,3.2rem);}
-  
-  /* Su mobile, nascondi nav classico e usa hamburger. Nascondi lingua in basso a destra. */
-  body.sub-view .subnav, body.sub-view .back-btn { display: none !important; }
-  body.sub-view .hamburger { display: flex; opacity: 1; }
-  .lang-toggle { display: none !important; } 
-}
-@media (min-width: 769px) {
-  body.sub-view.is-scrolled .hamburger { display: flex; opacity: 1; }
-  /* Su desktop nascondiamo il toggle lingua mobile */
-  .mobile-lang-toggle { display: none !important; }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manuel Bussu — Portfolio &amp; CV</title>
+  <meta name="description" content="Portfolio personale e CV di Manuel Bussu — IT System Engineer, studi di lingua e civiltà giapponese, progetti software (InariGo, Itinera) e fotografia.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="on-home">
+<body>
+  <a class="skip-link" href="#main" data-i18n-it="Vai al contenuto" data-i18n-en="Skip to content">Vai al contenuto</a>
 
-<div class="grain"></div>
-<div class="header-scrim"></div>
+  <!-- Washi paper texture & quiet ink wash atmosphere -->
+  <div class="washi-grain" aria-hidden="true"></div>
+  <div class="ink-ambient" aria-hidden="true"></div>
 
-<button class="corner-mark" id="homeMark" aria-label="Home" type="button">
-  <span class="txt-en i18n" data-en="Home" data-it="Home">Home</span><span class="txt-jp">ホーム</span>
-</button>
-<button class="back-btn" id="backBtn">
-  <span class="arrow">←</span>
-  <span class="txt-en i18n" data-en="Back" data-it="Indietro">Back</span><span class="txt-jp">戻る</span>
-</button>
+  <!-- ==================== HEADER ==================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Manuel Bussu — Home">
+        <span class="hanko-seal" aria-hidden="true">墨</span>
+        <span class="brand-name">
+          <strong>Manuel Bussu</strong>
+          <span>マヌエル · ポートフォリオ</span>
+        </span>
+      </a>
 
-<!-- Tasto Hamburger -->
-<button class="hamburger" id="hamburgerBtn" aria-label="Menu">
-  <span></span><span></span><span></span>
-</button>
+      <nav class="nav-links" aria-label="Navigazione principale">
+        <a href="#profilo" data-i18n-it="Profilo" data-i18n-en="Profile">Profilo</a>
+        <a href="#progetti" data-i18n-it="Progetti" data-i18n-en="Projects">Progetti</a>
+        <a href="#percorso" data-i18n-it="Percorso" data-i18n-en="Resume">Percorso</a>
+        <a href="#fotografia" data-i18n-it="Fotografia" data-i18n-en="Photography">Fotografia</a>
+        <a href="#contatti" data-i18n-it="Contatti" data-i18n-en="Contact">Contatti</a>
+      </nav>
 
-<!-- Menù a tendina (appare al click) -->
-<nav class="mobile-dropdown" id="mobileDropdown">
-  <button data-view="about">
-    <span class="en i18n" data-en="About Me" data-it="Chi Sono">About Me</span>
-    <span class="jp">自己紹介</span>
-  </button>
-  <button data-view="pictures">
-    <span class="en i18n" data-en="Pictures" data-it="Fotografie">Pictures</span>
-    <span class="jp">写真</span>
-  </button>
-  <button data-view="presets">
-    <span class="en i18n" data-en="Presets" data-it="Preset">Presets</span>
-    <span class="jp">プリセット</span>
-  </button>
-  <button id="mobileHomeBtn">
-    <span class="en i18n" data-en="Home" data-it="Home">Home</span>
-    <span class="jp">ホーム</span>
-  </button>
-  
-  <!-- Toggle lingua per Mobile -->
-  <div class="mobile-lang-toggle" id="mobileLangToggle">
-    <button type="button" data-lang="en" class="is-active">EN</button>
-    <span class="sep">/</span>
-    <button type="button" data-lang="it">IT</button>
-  </div>
-</nav>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Lingua / Language">
+          <button type="button" data-lang="it" class="is-active" aria-pressed="true">IT</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
 
-<nav class="subnav" id="subnav">
-  <button data-view="about"><span class="en i18n" data-en="About&nbsp;Me" data-it="Chi&nbsp;Sono">About&nbsp;Me</span><span class="jp">自己紹介</span></button>
-  <button data-view="pictures"><span class="en i18n" data-en="Pictures" data-it="Fotografie">Pictures</span><span class="jp">写真</span></button>
-  <button data-view="presets"><span class="en i18n" data-en="Presets" data-it="Preset">Presets</span><span class="jp">プリセット</span></button>
-</nav>
+        <a class="nav-linkedin" href="https://www.linkedin.com/in/manuelbussu/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M8.34 17V10.67H6.23V17H8.34M7.28 9.79C8 9.79 8.48 9.31 8.48 8.72C8.47 8.11 8 7.65 7.3 7.65C6.59 7.65 6.13 8.11 6.13 8.72C6.13 9.31 6.58 9.79 7.27 9.79H7.28M17.77 17V13.38C17.77 11.44 16.73 10.54 15.35 10.54C14.23 10.54 13.73 11.15 13.45 11.59V10.67H11.34C11.37 11.27 11.34 17 11.34 17H13.45V13.47C13.45 13.28 13.46 13.09 13.52 12.96C13.67 12.59 14.01 12.2 14.59 12.2C15.34 12.2 15.65 12.77 15.65 13.61V17H17.77Z"/></svg>
+          <span>LinkedIn</span>
+        </a>
 
-<!-- Toggle lingua per Desktop -->
-<div class="lang-toggle" id="langToggle">
-  <button type="button" data-lang="en" class="is-active">EN</button>
-  <span class="sep">/</span>
-  <button type="button" data-lang="it">IT</button>
-</div>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Apri menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-<!-- ============ HOME ============ -->
-<section id="view-home">
-  <button class="nav-word" data-view="about" data-bg="about">
-    <span class="ink-brush"></span>
-    <span class="txt txt-en i18n" data-en="About&nbsp;Me" data-it="Chi&nbsp;Sono">About&nbsp;Me</span><span class="txt txt-jp">自己紹介</span>
-  </button>
-  <div class="nav-rule"></div>
-  <button class="nav-word" data-view="pictures" data-bg="pictures">
-    <span class="ink-brush"></span>
-    <span class="txt txt-en i18n" data-en="Pictures" data-it="Fotografie">Pictures</span><span class="txt txt-jp">写真</span>
-  </button>
-  <div class="nav-rule"></div>
-  <button class="nav-word" data-view="presets" data-bg="presets">
-    <span class="ink-brush"></span>
-    <span class="txt txt-en i18n" data-en="Presets" data-it="Preset">Presets</span><span class="txt txt-jp">プリセット</span>
-  </button>
-</section>
-
-
-<!-- ============ ABOUT ============ -->
-<section class="view" id="view-about">
-  <div class="view-head">
-    <span class="jp-tag">自己紹介</span>
-    <h1 class="i18n" data-en="About Me" data-it="Chi Sono">About Me</h1>
-    <div class="rule"></div>
-  </div>
-  <div class="about-grid">
-    <p class="edit-me i18n" data-en="Half Japanese letters, half computer science: photography is the space where the two meet." data-it="Metà lettere giapponesi, metà informatica: la fotografia è lo spazio in cui le due si incontrano.">Half Japanese letters, half computer science: photography is the space where the two meet.</p>
-    <p class="i18n" data-en="I studied Japanese Language and Civilisations at Sapienza University, after a diploma in Computer Science and Telecommunications, two paths that rarely share a desk. Photography is where they do: the same patience it takes to read a language slowly is what it takes to wait for a shot, and the same precision a working system needs is what an edit needs too." data-it="Ho studiato Lingue e Civiltà Orientali, indirizzo Giappone, alla Sapienza, dopo un diploma in Informatica e Telecomunicazioni, due percorsi che raramente si incontrano. La fotografia è il punto in cui succede: la stessa pazienza che serve per leggere una lingua piano piano è quella che serve per aspettare lo scatto giusto, e la stessa cura che serve a un sistema che funziona è quella che serve a un editing fatto bene.">I studied Japanese Language and Civilisations at Sapienza University, after a diploma in Computer Science and Telecommunications, two paths that rarely share a desk. Photography is where they do: the same patience it takes to read a language slowly is what it takes to wait for a shot, and the same precision a working system needs is what an edit needs too.</p>
-    <div class="about-meta">
-      <div><span class="i18n" data-en="Studies" data-it="Studi">Studies</span><b>言語学 · Languages &amp; Civilisations, JP focus</b></div>
-      <div><span class="i18n" data-en="Background" data-it="Percorso">Background</span><b>情報科学 · Computer Science Diploma</b></div>
-      <div><span class="i18n" data-en="Currently" data-it="Attualmente">Currently</span><b>技術支援 · IT Support Specialist, KPMG</b></div>
-      <div><span class="i18n" data-en="Based in" data-it="Sede">Based in</span><b>ローマ · Rome, Italy</b></div>
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <a href="#profilo"><span class="jp">自己紹介</span><span data-i18n-it="Profilo" data-i18n-en="Profile">Profilo</span></a>
+    <a href="#progetti"><span class="jp">制作中</span><span data-i18n-it="Progetti" data-i18n-en="Projects">Progetti</span></a>
+    <a href="#percorso"><span class="jp">履歴・学歴</span><span data-i18n-it="Percorso &amp; CV" data-i18n-en="Resume &amp; Studies">Percorso &amp; CV</span></a>
+    <a href="#fotografia"><span class="jp">写真</span><span data-i18n-it="Fotografia" data-i18n-en="Photography">Fotografia</span></a>
+    <a href="#contatti"><span class="jp">ご縁</span><span data-i18n-it="Contatti" data-i18n-en="Contact">Contatti</span></a>
+    <div class="drawer-footer">
+      <div class="lang-switch" role="group" aria-label="Lingua / Language">
+        <button type="button" data-lang="it" class="is-active" aria-pressed="true">IT</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="linkedin-cta" href="https://www.linkedin.com/in/manuelbussu/" target="_blank" rel="noopener noreferrer" style="padding:0.7rem 1.4rem;font-size:0.75rem;">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M8.34 17V10.67H6.23V17H8.34M7.28 9.79C8 9.79 8.48 9.31 8.48 8.72C8.47 8.11 8 7.65 7.3 7.65C6.59 7.65 6.13 8.11 6.13 8.72C6.13 9.31 6.58 9.79 7.27 9.79H7.28M17.77 17V13.38C17.77 11.44 16.73 10.54 15.35 10.54C14.23 10.54 13.73 11.15 13.45 11.59V10.67H11.34C11.37 11.27 11.34 17 11.34 17H13.45V13.47C13.45 13.28 13.46 13.09 13.52 12.96C13.67 12.59 14.01 12.2 14.59 12.2C15.34 12.2 15.65 12.77 15.65 13.61V17H17.77Z"/></svg>
+        <span>LinkedIn</span>
+      </a>
     </div>
   </div>
-</section>
 
-<!-- ============ PICTURES ============ -->
-<section class="view" id="view-pictures">
-  <div class="view-head">
-    <span class="jp-tag">写真</span>
-    <h1 class="i18n" data-en="Pictures" data-it="Fotografie">Pictures</h1>
-    <div class="rule"></div>
+  <main id="main">
+    <!-- ==================== HERO ==================== -->
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span class="jp-kicker">墨絵 · 鳥居 · 狐</span>
+            <span class="dash" aria-hidden="true"></span>
+            <span class="en-kicker" data-i18n-it="Roma, Italia" data-i18n-en="Rome, Italy">Roma, Italia</span>
+          </div>
+
+          <h1 class="hero-title">
+            Manuel <em>Bussu</em>
+          </h1>
+
+          <p class="hero-lead"
+             data-i18n-it="Tra infrastrutture informatiche, lingua e letteratura giapponese, sviluppo software indipendente e fotografia. Un unico spazio per raccontare il mio percorso professionale, i miei studi e i progetti che coltivo."
+             data-i18n-en="Between IT infrastructure, Japanese language and literature, independent software projects, and photography. One quiet space bringing together my career, studies, and personal craft.">
+            Tra infrastrutture informatiche, lingua e letteratura giapponese, sviluppo software indipendente e fotografia. Un unico spazio per raccontare il mio percorso professionale, i miei studi e i progetti che coltivo.
+          </p>
+
+          <div class="hero-pillars">
+            <span class="hero-pillar"><span class="dot" aria-hidden="true"></span><span data-i18n-it="IT System Engineer Junior · KPMG Italy" data-i18n-en="Junior IT System Engineer · KPMG Italy">IT System Engineer Junior · KPMG Italy</span></span>
+            <span class="hero-pillar"><span class="dot" aria-hidden="true"></span><span data-i18n-it="Laurea in Lingue Orientali · Sapienza" data-i18n-en="B.A. Japanese Studies · Sapienza">Laurea in Lingue Orientali · Sapienza</span></span>
+            <span class="hero-pillar"><span class="dot" aria-hidden="true"></span><span data-i18n-it="Diploma Informatica · 100/100" data-i18n-en="Computer Science Diploma · 100/100">Diploma Informatica · 100/100</span></span>
+          </div>
+
+          <div class="hero-cta">
+            <a href="#progetti" class="btn btn-primary" data-i18n-it="Progetti in corso" data-i18n-en="Ongoing Projects">Progetti in corso</a>
+            <a href="#percorso" class="btn btn-ghost" data-i18n-it="Percorso &amp; CV" data-i18n-en="Resume &amp; CV">Percorso &amp; CV</a>
+          </div>
+        </div>
+
+        <!-- Bespoke Sumi-e Illustration: Misty Ink Mountains, Vermilion Torii & Seated Kitsune -->
+        <div class="hero-art" aria-hidden="true">
+          <span class="hero-vertical-note">稲荷の道 · 静寂と精密</span>
+
+          <svg class="sumie-painting" viewBox="0 0 560 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Authentic Sumi-e organic ink-bleed & dry-brush filter -->
+              <filter id="sumiBrush" x="-12%" y="-12%" width="124%" height="124%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.038" numOctaves="3" seed="7" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.2" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+
+              <filter id="inkWash" x="-18%" y="-18%" width="136%" height="136%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="14" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" result="disp"/>
+                <feGaussianBlur in="disp" stdDeviation="3.2"/>
+              </filter>
+
+              <filter id="softMist" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="12"/>
+              </filter>
+
+              <!-- Ink Mountain Gradients -->
+              <linearGradient id="mtnFar" x1="280" y1="120" x2="280" y2="395" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2c2824" stop-opacity="0.22"/>
+                <stop offset="65%" stop-color="#6e675e" stop-opacity="0.09"/>
+                <stop offset="100%" stop-color="#f6f2ea" stop-opacity="0"/>
+              </linearGradient>
+
+              <linearGradient id="mtnMid" x1="240" y1="210" x2="240" y2="435" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1d1a17" stop-opacity="0.46"/>
+                <stop offset="68%" stop-color="#4e4841" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#f6f2ea" stop-opacity="0"/>
+              </linearGradient>
+
+              <linearGradient id="mtnNear" x1="330" y1="305" x2="330" y2="475" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#161412" stop-opacity="0.82"/>
+                <stop offset="72%" stop-color="#2b2723" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#f6f2ea" stop-opacity="0"/>
+              </linearGradient>
+
+              <!-- Vermilion Torii Lacquer Gradient -->
+              <linearGradient id="toriiRed" x1="215" y1="155" x2="365" y2="385" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#c93022"/>
+                <stop offset="55%" stop-color="#b4261c"/>
+                <stop offset="100%" stop-color="#871911"/>
+              </linearGradient>
+
+              <!-- Sun Wash -->
+              <radialGradient id="sunWash" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#b8291e" stop-opacity="0.18"/>
+                <stop offset="70%" stop-color="#b8291e" stop-opacity="0.08"/>
+                <stop offset="100%" stop-color="#b8291e" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Soft Vermilion Sun / Moon Disc -->
+            <circle class="ink-fade ink-fade-1" cx="382" cy="134" r="68" fill="url(#sunWash)"/>
+            <circle class="ink-fade ink-fade-1" cx="382" cy="134" r="44" fill="#b8291e" fill-opacity="0.10" filter="url(#sumiBrush)"/>
+
+            <!-- Subtle Sumi-e Enso Circle (円相) -->
+            <path class="ink-draw" d="M 304 64 C 415 56, 496 146, 488 262 C 481 368, 392 448, 276 444 C 166 440, 86 355, 95 248 C 102 158, 174 84, 266 70"
+                  stroke="#161412" stroke-opacity="0.09" stroke-width="11" stroke-linecap="round" filter="url(#sumiBrush)"/>
+
+            <!-- Far Misty Mountain Ridge (Suibokuga) -->
+            <path class="ink-fade ink-fade-1" filter="url(#inkWash)"
+                  d="M 42 360 Q 126 238, 208 268 Q 278 188, 355 212 Q 436 154, 518 278 L 518 415 L 42 415 Z"
+                  fill="url(#mtnFar)"/>
+
+            <!-- Mid Ink Mountain -->
+            <path class="ink-fade ink-fade-2" filter="url(#inkWash)"
+                  d="M 28 415 Q 112 288, 196 318 Q 282 260, 386 322 Q 456 286, 530 374 L 530 448 L 28 448 Z"
+                  fill="url(#mtnMid)"/>
+
+            <!-- Mist Band separating mountains & foreground -->
+            <ellipse class="ink-fade ink-fade-2" cx="280" cy="368" rx="235" ry="34" fill="#f6f2ea" fill-opacity="0.72" filter="url(#softMist)"/>
+
+            <!-- ====== VERMILION TORII GATE (鳥居) ====== -->
+            <g class="ink-fade ink-fade-3" filter="url(#sumiBrush)">
+              <!-- Kasagi (Top curved roof beam with upturned ends) -->
+              <path d="M 164 196 C 218 206, 338 206, 396 192 C 399 199, 394 208, 382 211 C 328 220, 224 220, 174 211 C 164 209, 161 202, 164 196 Z"
+                    fill="#181513" fill-opacity="0.9"/>
+              <!-- Shimaki (Vermilion upper beam beneath Kasagi) -->
+              <path d="M 176 209 C 228 217, 326 217, 382 208 L 377 221 C 325 228, 229 228, 181 221 Z"
+                    fill="url(#toriiRed)"/>
+              <!-- Nuki (Lower tie beam) -->
+              <path d="M 190 248 C 242 252, 314 252, 368 247 L 366 260 C 314 264, 242 264, 192 260 Z"
+                    fill="url(#toriiRed)"/>
+              <!-- Gakuzuka (Center tablet) -->
+              <rect x="272" y="220" width="14" height="32" rx="1.5" fill="#181513" fill-opacity="0.88"/>
+              <rect x="275.5" y="224" width="7" height="24" rx="1" fill="#b8291e" fill-opacity="0.85"/>
+              <!-- Left Hashira Pillar -->
+              <path d="M 220 218 L 235 218 L 228 386 L 211 386 Z" fill="url(#toriiRed)"/>
+              <!-- Left Nemaki Base -->
+              <path d="M 207 372 L 231 372 L 233 390 L 205 390 Z" fill="#181513" fill-opacity="0.88"/>
+              <!-- Right Hashira Pillar -->
+              <path d="M 323 218 L 338 218 L 345 386 L 328 386 Z" fill="url(#toriiRed)"/>
+              <!-- Right Nemaki Base -->
+              <path d="M 325 372 L 349 372 L 351 390 L 323 390 Z" fill="#181513" fill-opacity="0.88"/>
+              <!-- Subtle Wedge Caps (Kusabi) -->
+              <rect x="215" y="245" width="24" height="4" fill="#181513" fill-opacity="0.72"/>
+              <rect x="319" y="245" width="24" height="4" fill="#181513" fill-opacity="0.72"/>
+            </g>
+
+            <!-- Near Sumi Hill Slope -->
+            <path class="ink-fade ink-fade-3" filter="url(#inkWash)"
+                  d="M 55 442 Q 168 378, 285 386 Q 402 392, 510 356 L 516 468 Q 370 486, 232 472 Q 130 462, 55 442 Z"
+                  fill="url(#mtnNear)"/>
+
+            <!-- Expressive Sumi-e Ground Brushstroke -->
+            <path class="ink-draw ink-draw-delay-1" filter="url(#sumiBrush)"
+                  d="M 68 418 C 165 392, 275 396, 378 388 C 430 384, 476 374, 514 362"
+                  stroke="#161412" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.78"/>
+
+            <!-- ====== SEATED SUMI-E KITSUNE (狐) — Elegant minimalist brush silhouette on the ridge ====== -->
+            <g class="ink-fade ink-fade-4" transform="translate(366, 268)" filter="url(#sumiBrush)">
+              <!-- Sweeping Brushstroke Fox Tail (Fluid tapered ink wash curve) -->
+              <path d="M 48 111 C 74 110, 97 92, 102 64 C 106 42, 95 26, 86 24 C 79 34, 82 54, 72 74 C 65 88, 56 97, 46 102 Z"
+                    fill="#f6f2ea" stroke="#161412" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Vermilion flame-tip whisper on tail -->
+              <path d="M 86 25 C 94 28, 101 39, 100 54 C 91 49, 84 38, 86 25 Z"
+                    fill="#b8291e" fill-opacity="0.82"/>
+
+              <!-- Kitsune Slender Seated Body -->
+              <path d="M 27 112 C 25 90, 29 66, 37 51 C 42 42, 50 43, 55 54 C 61 70, 62 93, 53 112 Z"
+                    fill="#f6f2ea" stroke="#161412" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Slender Neck & Poised Fox Head facing left toward the Torii -->
+              <path d="M 38 51 C 29 50, 17 47, 10 43 C 17 37, 26 32, 37 31 C 46 31, 53 37, 52 46 C 51 51, 45 52, 38 51 Z"
+                    fill="#f6f2ea" stroke="#161412" stroke-width="2.9" stroke-linejoin="round"/>
+
+              <!-- Crisp Pointed Fox Ears -->
+              <path d="M 35 32 L 31 12 L 43 29 Z" fill="#161412"/>
+              <path d="M 42 31 L 50 11 L 53 33 Z" fill="#161412"/>
+              <path d="M 45 29 L 49 17 L 51 30 Z" fill="#b8291e" fill-opacity="0.85"/>
+
+              <!-- Delicate Calm Slanted Fox Eye & Nose Tip -->
+              <path d="M 25 40 Q 29 38, 33 40" stroke="#161412" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="11" cy="43" r="1.6" fill="#161412"/>
+
+              <!-- Vermilion Maedare Shrine Bib / Collar (赤い前掛け) -->
+              <path d="M 33 52 Q 42 58, 52 51 L 48 67 Q 41 72, 35 66 Z"
+                    fill="#b8291e"/>
+
+              <!-- Delicate Front Paws resting on the ridge -->
+              <path d="M 29 112 L 22 113 M 41 112 L 35 113" stroke="#161412" stroke-width="2.8" stroke-linecap="round"/>
+            </g>
+
+            <!-- Overhanging Sparse Sumi-e Pine Branch (Top Left) -->
+            <g class="ink-draw ink-draw-delay-2" filter="url(#sumiBrush)">
+              <path d="M 22 122 C 74 114, 118 128, 166 116 C 184 111, 200 104, 212 96"
+                    stroke="#161412" stroke-width="4" stroke-linecap="round" stroke-opacity="0.82"/>
+              <path d="M 88 119 C 102 104, 118 96, 134 94"
+                    stroke="#161412" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.72"/>
+              <!-- Pine Needle Clusters (Sumi strokes) -->
+              <path d="M 118 94 L 106 82 M 122 93 L 118 77 M 126 93 L 130 78 M 130 94 L 142 84"
+                    stroke="#161412" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.75"/>
+              <path d="M 164 114 L 154 100 M 168 113 L 168 96 M 173 113 L 182 99 M 196 102 L 194 87 M 202 100 L 212 88"
+                    stroke="#161412" stroke-width="1.7" stroke-linecap="round" stroke-opacity="0.72"/>
+            </g>
+
+            <!-- Floating Falling Vermilion Leaf / Petal Accents -->
+            <g class="ink-fade ink-fade-4" fill="#b8291e" fill-opacity="0.78">
+              <ellipse cx="148" cy="248" rx="4.2" ry="1.9" transform="rotate(-28 148 248)"/>
+              <ellipse cx="445" cy="212" rx="3.8" ry="1.7" transform="rotate(24 445 212)"/>
+              <ellipse cx="292" cy="316" rx="3.4" ry="1.5" transform="rotate(-14 292 316)"/>
+            </g>
+
+            <!-- Traditional Artist Hanko Seal inside the painting -->
+            <g class="ink-fade ink-fade-4" transform="translate(86, 444)">
+              <rect x="0" y="0" width="26" height="26" rx="2.5" stroke="#b8291e" stroke-width="1.6" fill="none" opacity="0.85"/>
+              <text x="13" y="18.5" text-anchor="middle" fill="#b8291e" font-family="'Shippori Mincho', serif" font-size="14" font-weight="600" opacity="0.88">狐</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <a href="#profilo" class="scroll-cue" aria-label="Scorri verso il basso">
+        <span data-i18n-it="Scorri" data-i18n-en="Scroll">Scorri</span>
+        <span class="ink-drop-line" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <!-- Sumi-e Brushstroke Divider -->
+    <div class="brush-divider" aria-hidden="true">
+      <svg viewBox="0 0 1100 18" preserveAspectRatio="none">
+        <path d="M 10 9 C 190 3, 390 14, 580 8 C 770 3, 940 12, 1090 9" stroke="#161412" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.55"/>
+        <path d="M 180 11 C 420 7, 680 11, 920 8" stroke="#b8291e" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.45"/>
+      </svg>
+    </div>
+
+    <!-- ==================== PROFILO & INTERESSI ==================== -->
+    <section class="section" id="profilo">
+      <div class="container">
+        <header class="section-header reveal">
+          <div class="section-stamp" aria-hidden="true">
+            <span class="kanji">私</span>
+            <span class="num">01</span>
+          </div>
+          <div class="section-heading">
+            <span class="jp-sub">自己紹介 · 興味と背景</span>
+            <h2 data-i18n-it="Profilo &amp; <em>Passioni</em>" data-i18n-en="Profile &amp; <em>Interests</em>">Profilo &amp; <em>Passioni</em></h2>
+            <p class="section-desc"
+               data-i18n-it="Due mondi apparentemente lontani — l'ingegneria dei sistemi e la filologia giapponese — uniti dallo stesso metodo: cura per i dettagli, ascolto e costruzione paziente."
+               data-i18n-en="Two seemingly distant worlds — systems engineering and Japanese philology — united by the same method: attention to detail, active listening, and patient craftsmanship.">
+              Due mondi apparentemente lontani — l'ingegneria dei sistemi e la filologia giapponese — uniti dallo stesso metodo: cura per i dettagli, ascolto e costruzione paziente.
+            </p>
+          </div>
+        </header>
+
+        <div class="about-layout">
+          <div class="about-story reveal">
+            <blockquote class="about-quote"
+                        data-i18n-it="«Metà lettere giapponesi, metà informatica: i miei progetti e i miei scatti vivono esattamente nel punto in cui queste due discipline si incontrano.»"
+                        data-i18n-en="“Half Japanese letters, half computer science: my projects and photographs live right where those two disciplines meet.”">
+              «Metà lettere giapponesi, metà informatica: i miei progetti e i miei scatti vivono esattamente nel punto in cui queste due discipline si incontrano.»
+            </blockquote>
+
+            <p data-i18n-it="Dopo il diploma in <strong>Informatica e Telecomunicazioni</strong> (100/100 all'I.T.I.S. Enrico Fermi), ho scelto di esplorare la lingua, la storia e la cultura dell'Asia orientale laureandomi in <strong>Lingue e Civiltà Orientali — Giapponese</strong> alla Sapienza, con una tesi dedicata a <em>Inari-sama nella letteratura giapponese</em>."
+               data-i18n-en="After graduating in <strong>Computer Science &amp; Telecommunications</strong> (100/100 at I.T.I.S. Enrico Fermi), I explored East Asian language, history, and culture, earning a B.A. in <strong>Oriental Languages &amp; Civilizations — Japanese</strong> at Sapienza University with a thesis on <em>Inari-sama in Japanese Literature</em>.">
+              Dopo il diploma in <strong>Informatica e Telecomunicazioni</strong> (100/100 all'I.T.I.S. Enrico Fermi), ho scelto di esplorare la lingua, la storia e la cultura dell'Asia orientale laureandomi in <strong>Lingue e Civiltà Orientali — Giapponese</strong> alla Sapienza, con una tesi dedicata a <em>Inari-sama nella letteratura giapponese</em>.
+            </p>
+
+            <p data-i18n-it="Nel lavoro quotidiano mi occupo di infrastrutture endpoint, supporto enterprise e gestione sistemi; nel tempo libero progetto e sviluppo applicazioni personali pensate per risolvere esigenze reali — dallo studio strutturato del giapponese alla pianificazione di viaggi di gruppo — e racconto la luce urbana attraverso la fotografia."
+               data-i18n-en="Professionally, I work on enterprise endpoint infrastructure, technical support, and systems management; in my own time, I design and build independent applications for real-world needs — from structured Japanese learning to group travel planning — and capture urban light through photography.">
+              Nel lavoro quotidiano mi occupo di infrastrutture endpoint, supporto enterprise e gestione sistemi; nel tempo libero progetto e sviluppo applicazioni personali pensate per risolvere esigenze reali — dallo studio strutturato del giapponese alla pianificazione di viaggi di gruppo — e racconto la luce urbana attraverso la fotografia.
+            </p>
+
+            <div class="about-facts">
+              <div class="fact-item">
+                <span class="fact-label" data-i18n-it="Ruolo Attuale" data-i18n-en="Current Role">Ruolo Attuale</span>
+                <span class="fact-value">IT System Engineer Junior</span>
+                <span class="fact-jp">KPMG Italy · 技術支援</span>
+              </div>
+              <div class="fact-item">
+                <span class="fact-label" data-i18n-it="Laurea" data-i18n-en="Degree">Laurea</span>
+                <span class="fact-value" data-i18n-it="Lingue e Civiltà Orientali (99)" data-i18n-en="Japanese Studies · Sapienza (99)">Lingue e Civiltà Orientali (99)</span>
+                <span class="fact-jp">日本語・日本文学</span>
+              </div>
+              <div class="fact-item">
+                <span class="fact-label" data-i18n-it="Base Tecnica" data-i18n-en="Technical Roots">Base Tecnica</span>
+                <span class="fact-value" data-i18n-it="Diploma Informatica (100/100)" data-i18n-en="CS Diploma (100/100)">Diploma Informatica (100/100)</span>
+                <span class="fact-jp">情報科学 · I.T.I.S. Fermi</span>
+              </div>
+              <div class="fact-item">
+                <span class="fact-label" data-i18n-it="Sede" data-i18n-en="Location">Sede</span>
+                <span class="fact-value" data-i18n-it="Roma, Italia" data-i18n-en="Rome, Italy">Roma, Italia</span>
+                <span class="fact-jp">ローマ · イタリア</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Clean Interest Cards (NO Presets) -->
+          <div class="interests-grid reveal">
+            <article class="interest-card">
+              <span class="ic-jp">技術 · SYSTEMS</span>
+              <h3 data-i18n-it="Sistemi &amp; Hardware" data-i18n-en="Systems &amp; Hardware">Sistemi &amp; Hardware</h3>
+              <p data-i18n-it="Amministrazione endpoint, MDM, Active Directory, networking, assemblaggio PC e troubleshooting hardware/software approfondito."
+                 data-i18n-en="Endpoint administration, MDM, Active Directory, networking, custom PC building, and deep hardware/software troubleshooting.">
+                Amministrazione endpoint, MDM, Active Directory, networking, assemblaggio PC e troubleshooting hardware/software approfondito.
+              </p>
+            </article>
+
+            <article class="interest-card">
+              <span class="ic-jp">言語 · EAST ASIA</span>
+              <h3 data-i18n-it="Lingue &amp; Cultura Giapponese" data-i18n-en="Japanese Language &amp; Culture">Lingue &amp; Cultura Giapponese</h3>
+              <p data-i18n-it="Giapponese (JLPT N3–N2), filologia, folklore di Inari-sama, oltre allo studio di inglese, coreano e cinese."
+                 data-i18n-en="Japanese (JLPT N3–N2), philology, Inari-sama folklore, alongside English, Korean, and Chinese studies.">
+                Giapponese (JLPT N3–N2), filologia, folklore di Inari-sama, oltre allo studio di inglese, coreano e cinese.
+              </p>
+            </article>
+
+            <article class="interest-card">
+              <span class="ic-jp">開発 · BUILDING</span>
+              <h3 data-i18n-it="Sviluppo App &amp; Software" data-i18n-en="App &amp; Software Craft">Sviluppo App &amp; Software</h3>
+              <p data-i18n-it="Progettazione di app cross-platform offline-first con TypeScript, React Native / Expo, SQLite, Rust e interfacce curate nei minimi dettagli."
+                 data-i18n-en="Designing offline-first cross-platform apps with TypeScript, React Native / Expo, SQLite, Rust, and thoughtfully crafted interfaces.">
+                Progettazione di app cross-platform offline-first con TypeScript, React Native / Expo, SQLite, Rust e interfacce curate nei minimi dettagli.
+              </p>
+            </article>
+
+            <article class="interest-card">
+              <span class="ic-jp">写真 · PHOTOGRAPHY</span>
+              <h3 data-i18n-it="Fotografia &amp; Sviluppo RAW" data-i18n-en="Photography &amp; RAW Editing">Fotografia &amp; Sviluppo RAW</h3>
+              <p data-i18n-it="Scatti urbani e di viaggio, composizione minimalista, equilibrio tra luci, ombre e post-produzione fotografica non distruttiva."
+                 data-i18n-en="Urban and travel photography, minimalist composition, tonal balance between shadow and light, and non-destructive RAW editing.">
+                Scatti urbani e di viaggio, composizione minimalista, equilibrio tra luci, ombre e post-produzione fotografica non distruttiva.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PROGETTI IN CORSO ==================== -->
+    <section class="section section--tinted" id="progetti">
+      <div class="container">
+        <header class="section-header reveal">
+          <div class="section-stamp" aria-hidden="true">
+            <span class="kanji">創</span>
+            <span class="num">02</span>
+          </div>
+          <div class="section-heading">
+            <span class="jp-sub">制作中のプロジェクト · WORK IN PROGRESS</span>
+            <h2 data-i18n-it="Progetti <em>in Sviluppo</em>" data-i18n-en="Projects <em>in Progress</em>">Progetti <em>in Sviluppo</em></h2>
+            <p class="section-desc"
+               data-i18n-it="Due applicazioni personali attualmente in fase di sviluppo avanzato e collaudo locale. Non sono ancora pubblicate sugli store: qui puoi esplorarne l'architettura e le schermate reali."
+               data-i18n-en="Two personal applications currently in advanced development and local testing. Not yet released on public stores — below is a look at their architecture and real screenshots.">
+              Due applicazioni personali attualmente in fase di sviluppo avanzato e collaudo locale. Non sono ancora pubblicate sugli store: qui puoi esplorarne l'architettura e le schermate reali.
+            </p>
+          </div>
+        </header>
+
+        <div class="projects-stack">
+          <!-- ===== PROJECT 1: InariGo ===== -->
+          <article class="project-showcase reveal" data-kanji="稲荷" id="project-inarigo">
+            <div class="project-info">
+              <span class="project-status">
+                <span class="pulse" aria-hidden="true"></span>
+                <span data-i18n-it="In sviluppo · Beta Locale" data-i18n-en="In Development · Local Beta">In sviluppo · Beta Locale</span>
+              </span>
+
+              <div class="project-title-row">
+                <h3>InariGo</h3>
+                <span class="project-jp">稲荷語</span>
+              </div>
+
+              <p class="project-tagline"
+                 data-i18n-it="Il tuo sentiero completo verso la lingua giapponese, da N5 a N1."
+                 data-i18n-en="A complete Italian-first ecosystem for learning Japanese, from JLPT N5 to N1.">
+                Il tuo sentiero completo verso la lingua giapponese, da N5 a N1.
+              </p>
+
+              <p class="project-desc"
+                 data-i18n-it="Nato dall'incontro tra i miei studi alla Sapienza (e la tesi su Inari-sama) e lo sviluppo software, InariGo è un ecosistema didattico cross-platform in italiano che riunisce 6 rami integrati: Grammatica, Kanji, Vocabolario, Giapponese Classico, simulazioni JLPT e ripasso spaziato FSRS — accompagnati dalla kitsune Kohaku."
+                 data-i18n-en="Born from the intersection of my Japanese studies at Sapienza (and my thesis on Inari-sama) and software engineering, InariGo is a cross-platform learning ecosystem uniting 6 integrated branches: Grammar, Kanji, Vocabulary, Classical Japanese, JLPT practice, and FSRS spaced repetition — guided by the kitsune Kohaku.">
+                Nato dall'incontro tra i miei studi alla Sapienza (e la tesi su Inari-sama) e lo sviluppo software, InariGo è un ecosistema didattico cross-platform in italiano che riunisce 6 rami integrati: Grammatica, Kanji, Vocabolario, Giapponese Classico, simulazioni JLPT e ripasso spaziato FSRS — accompagnati dalla kitsune Kohaku.
+              </p>
+
+              <div class="project-metrics">
+                <div class="metric">
+                  <strong>825</strong>
+                  <span data-i18n-it="Strutture N5–N1" data-i18n-en="Grammar Points">Strutture N5–N1</span>
+                </div>
+                <div class="metric">
+                  <strong>2.300</strong>
+                  <span data-i18n-it="Kanji + tratti SVG" data-i18n-en="Kanji + SVG Strokes">Kanji + tratti SVG</span>
+                </div>
+                <div class="metric">
+                  <strong>8.100</strong>
+                  <span data-i18n-it="Vocaboli univoci" data-i18n-en="Unique Words">Vocaboli univoci</span>
+                </div>
+              </div>
+
+              <ul class="project-highlights">
+                <li data-i18n-it="Ordine animato dei tratti (筆順) per tutti i 2.300 kanji da KanjiVG con 23.000 parole d'esempio e furigana ruby allineati."
+                    data-i18n-en="Animated stroke order (筆順) for all 2,300 kanji via KanjiVG with 23,000 example words and aligned ruby furigana.">
+                  Ordine animato dei tratti (筆順) per tutti i 2.300 kanji da KanjiVG con 23.000 parole d'esempio e furigana ruby allineati.
+                </li>
+                <li data-i18n-it="InariGo Reviews (復習): motore SRS FSRS unificato su tutti i rami con mazzi personalizzabili e limiti giornalieri stile Anki."
+                    data-i18n-en="InariGo Reviews (復習): unified FSRS spaced-repetition engine across all branches with custom decks and Anki-style daily limits.">
+                  InariGo Reviews (復習): motore SRS FSRS unificato su tutti i rami con mazzi personalizzabili e limiti giornalieri stile Anki.
+                </li>
+                <li data-i18n-it="InariGo Classic (90 forme bungo con 450 citazioni classiche), Kana (136 sillabe), Coniugazioni (120 lemmi con Keigo) e modalità chiara/scura."
+                    data-i18n-en="InariGo Classic (90 bungo forms with 450 literary quotes), Kana (136 syllables), Conjugations (120 lemmas with Keigo), and Light/Dark mode.">
+                  InariGo Classic (90 forme bungo con 450 citazioni classiche), Kana (136 sillabe), Coniugazioni (120 lemmi con Keigo) e modalità chiara/scura.
+                </li>
+              </ul>
+
+              <div class="tech-tags">
+                <span class="tech-tag">Expo / React Native</span>
+                <span class="tech-tag">TypeScript</span>
+                <span class="tech-tag">Web · iOS · Android</span>
+                <span class="tech-tag">Rust (Axum)</span>
+                <span class="tech-tag">FSRS</span>
+                <span class="tech-tag">KanjiVG SVG</span>
+              </div>
+            </div>
+
+            <!-- Interactive Screenshot Switcher for InariGo -->
+            <div class="project-visual" data-project-gallery="inarigo">
+              <div class="screen-stage">
+                <button type="button" class="device-frame device-frame--tablet" data-zoom-trigger aria-label="Ingrandisci schermata InariGo">
+                  <img src="assets/projects/inarigo/desktop-home.png" alt="InariGo — Home Desktop e sidebar ecosistema">
+                  <span class="zoom-hint" data-i18n-it="Ingrandisci" data-i18n-en="Zoom">Ingrandisci</span>
+                </button>
+                <p class="screen-caption"
+                   data-i18n-it="Home desktop/tablet con sidebar multi-ramo (Grammar, Kanji, Words, Classic, JLPT, Reviews) e Kohaku."
+                   data-i18n-en="Desktop/tablet home featuring the multi-branch sidebar (Grammar, Kanji, Words, Classic, JLPT, Reviews) and Kohaku.">
+                  Home desktop/tablet con sidebar multi-ramo (Grammar, Kanji, Words, Classic, JLPT, Reviews) e Kohaku.
+                </p>
+              </div>
+
+              <div class="screen-tabs" role="tablist" aria-label="Schermate InariGo">
+                <button type="button" class="screen-tab is-active" role="tab" aria-selected="true"
+                        data-src="assets/projects/inarigo/desktop-home.png"
+                        data-mode="tablet"
+                        data-alt="InariGo — Home Desktop e sidebar ecosistema"
+                        data-cap-it="Home desktop/tablet con sidebar multi-ramo (Grammar, Kanji, Words, Classic, JLPT, Reviews) e Kohaku."
+                        data-cap-en="Desktop/tablet home featuring the multi-branch sidebar (Grammar, Kanji, Words, Classic, JLPT, Reviews) and Kohaku."
+                        data-i18n-it="Home Desktop" data-i18n-en="Desktop Home">Home Desktop</button>
+
+                <button type="button" class="screen-tab" role="tab" aria-selected="false"
+                        data-src="assets/projects/inarigo/mobile-sentiero.png"
+                        data-mode="phone"
+                        data-alt="InariGo — Il sentiero dei torii N5-N1"
+                        data-cap-it="Il sentiero dei torii: percorso progressivo per regioni JLPT (N5–N1) organizzato in unità."
+                        data-cap-en="The Torii Trail: progressive JLPT regions (N5–N1) structured into bite-sized units."
+                        data-i18n-it="Sentiero" data-i18n-en="Trail">Sentiero</button>
+
+                <button type="button" class="screen-tab" role="tab" aria-selected="false"
+                        data-src="assets/projects/inarigo/mobile-lezione.png"
+                        data-mode="phone"
+                        data-alt="InariGo — Scheda grammaticale"
+                        data-cap-it="Scheda grammaticale con formazione evidenziata, registro, esempi e strutture collegate/contrarie."
+                        data-cap-en="Grammar lesson card with highlighted formation rules, register, examples, and related/opposite structures."
+                        data-i18n-it="Lezione" data-i18n-en="Lesson">Lezione</button>
+
+                <button type="button" class="screen-tab" role="tab" aria-selected="false"
+                        data-src="assets/projects/inarigo/mobile-furigana.png"
+                        data-mode="phone"
+                        data-alt="InariGo — Frasi d'esempio con furigana ruby"
+                        data-cap-it="Esempi bilingue con furigana ruby allineati sui kanji ed evidenziazione grammaticale."
+                        data-cap-en="Bilingual examples with aligned ruby furigana over kanji and synchronized grammar highlighting."
+                        data-i18n-it="Furigana" data-i18n-en="Furigana">Furigana</button>
+
+                <button type="button" class="screen-tab" role="tab" aria-selected="false"
+                        data-src="assets/projects/inarigo/mobile-dark.png"
+                        data-mode="phone"
+                        data-alt="InariGo — Modalità scura"
+                        data-cap-it="Modalità scura ad alto contrasto pensata per sessioni di studio prolungate."
+                        data-cap-en="High-contrast dark mode crafted for comfortable evening study sessions."
+                        data-i18n-it="Dark Mode" data-i18n-en="Dark Mode">Dark Mode</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- ===== PROJECT 2: Itinera ===== -->
+          <article class="project-showcase project-showcase--reverse reveal" data-kanji="旅路" id="project-itinera">
+            <div class="project-info">
+              <span class="project-status">
+                <span class="pulse" aria-hidden="true"></span>
+                <span data-i18n-it="In sviluppo · Build Android Preview" data-i18n-en="In Development · Android Preview Build">In sviluppo · Build Android Preview</span>
+              </span>
+
+              <div class="project-title-row">
+                <h3>Itinera</h3>
+                <span class="project-jp">旅程 · 旅費</span>
+              </div>
+
+              <p class="project-tagline"
+                 data-i18n-it="Pianificatore di viaggi bilingue e gestione spese di gruppo offline-first."
+                 data-i18n-en="Bilingual offline-first trip planner and shared group expense tracker.">
+                Pianificatore di viaggi bilingue e gestione spese di gruppo offline-first.
+              </p>
+
+              <p class="project-desc"
+                 data-i18n-it="Un'app pensata per organizzare viaggi complessi — anche senza connessione — proteggendo le prenotazioni fisse, ricalcolando gli imprevisti in tempo reale e gestendo la divisione delle spese di gruppo in più valute con precisione contabile."
+                 data-i18n-en="Built to plan complex trips — even completely offline — protecting locked reservations, adjusting schedules on the fly when running late, and splitting multi-currency group expenses with exact accounting precision.">
+                Un'app pensata per organizzare viaggi complessi — anche senza connessione — proteggendo le prenotazioni fisse, ricalcolando gli imprevisti in tempo reale e gestendo la divisione delle spese di gruppo in più valute con precisione contabile.
+              </p>
+
+              <div class="project-metrics">
+                <div class="metric">
+                  <strong>Offline</strong>
+                  <span data-i18n-it="SQLite + PWA" data-i18n-en="SQLite + PWA">SQLite + PWA</span>
+                </div>
+                <div class="metric">
+                  <strong>BigInt</strong>
+                  <span data-i18n-it="Contabilità esatta" data-i18n-en="Exact FX Ledger">Contabilità esatta</span>
+                </div>
+                <div class="metric">
+                  <strong>IT / EN</strong>
+                  <span data-i18n-it="Bilingue nativo" data-i18n-en="Native Bilingual">Bilingue nativo</span>
+                </div>
+              </div>
+
+              <ul class="project-highlights">
+                <li data-i18n-it="Timeline giornaliera e vista Orari trascinabile con blocco prenotazioni, avvisi di sovrapposizione e ricalcolo automatico «Sono in ritardo»."
+                    data-i18n-en="Daily timeline and draggable Hours chart with locked bookings, overlap detection, and automatic “Running late” schedule shifting.">
+                  Timeline giornaliera e vista Orari trascinabile con blocco prenotazioni, avvisi di sovrapposizione e ricalcolo automatico «Sono in ritardo».
+                </li>
+                <li data-i18n-it="Divisione spese (parti uguali, quote, importi esatti o per notte) con tassi Frankfurter, budget personale e solver minimo dei rimborsi."
+                    data-i18n-en="Expense splitting (equal, parts, custom amounts, or per night) with Frankfurter FX rates, personal budget tracking, and minimum-transfer solver.">
+                  Divisione spese (parti uguali, quote, importi esatti o per notte) con tassi Frankfurter, budget personale e solver minimo dei rimborsi.
+                </li>
+                <li data-i18n-it="Viaggi condivisi opzionali su Supabase con inviti e ruoli (proprietario, editor, lettore), export calendario .ics e itinerari ospiti HTML."
+                    data-i18n-en="Optional Supabase cloud collaboration with invites and roles (owner, editor, viewer), .ics calendar export, and standalone HTML guest itineraries.">
+                  Viaggi condivisi opzionali su Supabase con inviti e ruoli (proprietario, editor, lettore), export calendario .ics e itinerari ospiti HTML.
+                </li>
+              </ul>
+
+              <div class="tech-tags">
+                <span class="tech-tag">Expo Router</span>
+                <span class="tech-tag">React Native</span>
+                <span class="tech-tag">TypeScript Strict</span>
+                <span class="tech-tag">SQLite</span>
+                <span class="tech-tag">Supabase</span>
+                <span class="tech-tag">i18next</span>
+              </div>
+            </div>
+
+            <!-- Interactive Screenshot Switcher for Itinera -->
+            <div class="project-visual" data-project-gallery="itinera">
+              <div class="screen-stage">
+                <button type="button" class="device-frame device-frame--phone" data-zoom-trigger aria-label="Ingrandisci schermata Itinera">
+                  <img src="assets/projects/itinera/trip-timeline.png" alt="Itinera — Timeline del viaggio in Giappone">
+                  <span class="zoom-hint" data-i18n-it="Ingrandisci" data-i18n-en="Zoom">Ingrandisci</span>
+                </button>
+                <p class="screen-caption"
+                   data-i18n-it="Timeline di viaggio con card «Oggi», navigazione rapida, gestione ritardi e riepilogo spese del giorno."
+                   data-i18n-en="Trip timeline with “Today” live card, quick navigation, delay handling, and daily expense summary.">
+                  Timeline di viaggio con card «Oggi», navigazione rapida, gestione ritardi e riepilogo spese del giorno.
+                </p>
+              </div>
+
+              <div class="screen-tabs" role="tablist" aria-label="Schermate Itinera">
+                <button type="button" class="screen-tab is-active" role="tab" aria-selected="true"
+                        data-src="assets/projects/itinera/trip-timeline.png"
+                        data-mode="phone"
+                        data-alt="Itinera — Timeline del viaggio"
+                        data-cap-it="Timeline di viaggio con card «Oggi», navigazione rapida, gestione ritardi e riepilogo spese del giorno."
+                        data-cap-en="Trip timeline with “Today” live card, quick navigation, delay handling, and daily expense summary."
+                        data-i18n-it="Timeline" data-i18n-en="Timeline">Timeline</button>
+
+                <button type="button" class="screen-tab" role="tab" aria-selected="false"
+                        data-src="assets/projects/itinera/trip-hours.png"
+                        data-mode="phone"
+                        data-alt="Itinera — Vista orari interattiva"
+                        data-cap-it="Vista Orari interattiva: blocchi trascinabili su asse temporale e lucchetto per proteggere gli orari fissi."
+                        data-cap-en="Interactive Hours chart: draggable time blocks with padlocks to protect fixed bookings."
+                        data-i18n-it="Vista Orari" data-i18n-en="Hours Chart">Vista Orari</button>
+
+                <button type="button" class="screen-tab" role="tab" aria-selected="false"
+                        data-src="assets/projects/itinera/trip-expenses.png"
+                        data-mode="phone"
+                        data-alt="Itinera — Spese e budget personale"
+                        data-cap-it="Gestione Spese e Budget personale con separazione tra pagato e stimato, cambio valuta e statistiche CSV."
+                        data-cap-en="Expenses & personal budget separating paid vs. estimated costs, multi-currency FX, and CSV stats."
+                        data-i18n-it="Spese &amp; Budget" data-i18n-en="Expenses">Spese &amp; Budget</button>
+
+                <button type="button" class="screen-tab" role="tab" aria-selected="false"
+                        data-src="assets/projects/itinera/trip-dark.png"
+                        data-mode="phone"
+                        data-alt="Itinera — Modalità scura"
+                        data-cap-it="Modalità scura con connettori a piedi tra tappe, tempo libero calcolato automaticamente e ruoli condivisi."
+                        data-cap-en="Dark mode featuring walking legs between stops, auto-detected free time slots, and shared group roles."
+                        data-i18n-it="Dark Mode" data-i18n-en="Dark Mode">Dark Mode</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PERCORSO & CV ==================== -->
+    <section class="section" id="percorso">
+      <div class="container">
+        <header class="section-header reveal">
+          <div class="section-stamp" aria-hidden="true">
+            <span class="kanji">歴</span>
+            <span class="num">03</span>
+          </div>
+          <div class="section-heading">
+            <span class="jp-sub">職歴・学歴・スキル · CURRICULUM VITAE</span>
+            <h2 data-i18n-it="Percorso &amp; <em>Formazione</em>" data-i18n-en="Experience &amp; <em>Education</em>">Percorso &amp; <em>Formazione</em></h2>
+            <p class="section-desc"
+               data-i18n-it="Esperienze in ambito IT enterprise e assistenza tecnica, unite a una formazione informatica e universitaria in lingue orientali."
+               data-i18n-en="Enterprise IT infrastructure and technical support experience paired with a foundation in computer science and East Asian studies.">
+              Esperienze in ambito IT enterprise e assistenza tecnica, unite a una formazione informatica e universitaria in lingue orientali.
+            </p>
+          </div>
+        </header>
+
+        <div class="cv-grid">
+          <!-- Column 1: Work Experience -->
+          <div class="reveal">
+            <h3 class="cv-column-title">
+              <span data-i18n-it="Esperienze Lavorative" data-i18n-en="Work Experience">Esperienze Lavorative</span>
+              <span class="jp-mini">職歴</span>
+            </h3>
+
+            <div class="timeline">
+              <!-- KPMG Italy (kept as Current as requested) -->
+              <article class="timeline-item timeline-item--current">
+                <div class="tl-period">
+                  <span data-i18n-it="15/07/2026 — Presente · Roma" data-i18n-en="Jul 2026 — Present · Rome">15/07/2026 — Presente · Roma</span>
+                  <span class="tl-badge" data-i18n-it="Attuale" data-i18n-en="Current">Attuale</span>
+                </div>
+                <h4 class="tl-role">IT System Engineer Junior</h4>
+                <p class="tl-org">KPMG Italy</p>
+
+                <p class="tl-group-label" data-i18n-it="Infrastruttura Endpoint, Asset ed Enterprise Mobility" data-i18n-en="Endpoint Infrastructure, Asset &amp; Enterprise Mobility">Infrastruttura Endpoint, Asset ed Enterprise Mobility</p>
+                <ul class="tl-list">
+                  <li data-i18n-it="<strong>Modern Workplace &amp; MDM:</strong> amministrazione dell'ecosistema mobile (gestione diretta della flotta smartphone iOS/iPhone) e dei device aziendali tramite <strong>Microsoft Intune</strong>, assicurando conformità alle policy in provisioning, installazione e aggiornamento."
+                      data-i18n-en="<strong>Modern Workplace &amp; MDM:</strong> administration of the corporate mobile fleet (iOS/iPhone) and company endpoints via <strong>Microsoft Intune</strong>, ensuring policy compliance across provisioning and updates.">
+                    <strong>Modern Workplace &amp; MDM:</strong> amministrazione dell'ecosistema mobile (gestione diretta della flotta smartphone iOS/iPhone) e dei device aziendali tramite <strong>Microsoft Intune</strong>, assicurando conformità alle policy in provisioning, installazione e aggiornamento.
+                  </li>
+                  <li data-i18n-it="<strong>IT Asset &amp; Hardware Lifecycle:</strong> gestione operativa del magazzino IT, assegnazione e tracciamento hardware tramite <strong>Jira</strong>, staging quotidiano, pratiche RMA/garanzia vendor e decommissioning."
+                      data-i18n-en="<strong>IT Asset &amp; Hardware Lifecycle:</strong> IT inventory operations, hardware tracking via <strong>Jira</strong>, daily workstation staging, vendor RMA/warranty management, and secure decommissioning.">
+                    <strong>IT Asset &amp; Hardware Lifecycle:</strong> gestione operativa del magazzino IT, assegnazione e tracciamento hardware tramite <strong>Jira</strong>, staging quotidiano, pratiche RMA/garanzia vendor e decommissioning.
+                  </li>
+                  <li data-i18n-it="<strong>Imaging, Firmware &amp; Networking:</strong> creazione e distribuzione di immagini di sistema, aggiornamenti firmware e BIOS/UEFI, troubleshooting LAN/WAN, Wi-Fi e accessi VPN."
+                      data-i18n-en="<strong>Imaging, Firmware &amp; Networking:</strong> OS image creation and bulk deployment, proactive BIOS/UEFI and firmware updates, LAN/WAN, Wi-Fi, and VPN troubleshooting.">
+                    <strong>Imaging, Firmware &amp; Networking:</strong> creazione e distribuzione di immagini di sistema, aggiornamenti firmware e BIOS/UEFI, troubleshooting LAN/WAN, Wi-Fi e accessi VPN.
+                  </li>
+                </ul>
+
+                <p class="tl-group-label" data-i18n-it="Supporto Tecnico Enterprise e Gestione Utenti" data-i18n-en="Enterprise Technical Support &amp; Identity">Supporto Tecnico Enterprise e Gestione Utenti</p>
+                <ul class="tl-list">
+                  <li data-i18n-it="<strong>IT Support I &amp; II Livello:</strong> supporto on-site e da remoto (Microsoft Teams / Quick Assist) su ambienti <strong>Windows, macOS e iOS</strong> per dipendenti e consulenti."
+                      data-i18n-en="<strong>Tier 1 &amp; 2 IT Support:</strong> on-site and remote technical support (Microsoft Teams / Quick Assist) across <strong>Windows, macOS, and iOS</strong>.">
+                    <strong>IT Support I &amp; II Livello:</strong> supporto on-site e da remoto (Microsoft Teams / Quick Assist) su ambienti <strong>Windows, macOS e iOS</strong> per dipendenti e consulenti.
+                  </li>
+                  <li data-i18n-it="<strong>Incident &amp; Identity Management:</strong> gestione end-to-end dei ticket su <strong>Jira Service Management</strong> nel rispetto degli SLA; collaborazione nell'amministrazione di <strong>Active Directory</strong> (ciclo JML, privilegi, GPO) e configurazione <strong>Microsoft Teams Room</strong>."
+                      data-i18n-en="<strong>Incident &amp; Identity Management:</strong> end-to-end SLA ticketing on <strong>Jira Service Management</strong>; <strong>Active Directory</strong> administration (JML lifecycle, privileges, GPO) and <strong>Microsoft Teams Room</strong> setup.">
+                    <strong>Incident &amp; Identity Management:</strong> gestione end-to-end dei ticket su <strong>Jira Service Management</strong> nel rispetto degli SLA; collaborazione nell'amministrazione di <strong>Active Directory</strong> (ciclo JML, privilegi, GPO) e configurazione <strong>Microsoft Teams Room</strong>.
+                  </li>
+                </ul>
+              </article>
+
+              <!-- Cooperativa ACAPO -->
+              <article class="timeline-item">
+                <div class="tl-period">
+                  <span data-i18n-it="20/04/2026 — 30/06/2026 · Roma" data-i18n-en="Apr 2026 — Jun 2026 · Rome">20/04/2026 — 30/06/2026 · Roma</span>
+                </div>
+                <h4 class="tl-role" data-i18n-it="Help Desk 1° Livello | Contact Center Inbound" data-i18n-en="Tier 1 Help Desk | Inbound Contact Center">Help Desk 1° Livello | Contact Center Inbound</h4>
+                <p class="tl-org">Cooperativa ACAPO — Progetto «ChiamaRoma 060606» (Roma Capitale)</p>
+
+                <ul class="tl-list">
+                  <li data-i18n-it="<strong>Gestione Inbound &amp; CRM:</strong> accoglienza chiamate, ascolto attivo dei cittadini, apertura e aggiornamento ticket sui sistemi dedicati."
+                      data-i18n-en="<strong>Inbound Operations &amp; CRM:</strong> active listening for citizen requests, accurate guidance on Public Administration services, and CRM ticket tracking.">
+                    <strong>Gestione Inbound &amp; CRM:</strong> accoglienza chiamate, ascolto attivo dei cittadini, apertura e aggiornamento ticket sui sistemi dedicati.
+                  </li>
+                  <li data-i18n-it="<strong>Triage &amp; Escalation:</strong> analisi della richiesta orientata alla First Contact Resolution e inoltro strutturato al supporto di II livello / Back-Office."
+                      data-i18n-en="<strong>Triage &amp; Escalation:</strong> problem analysis aimed at First Contact Resolution and accurate escalation to Tier 2 / Back-Office teams.">
+                    <strong>Triage &amp; Escalation:</strong> analisi della richiesta orientata alla First Contact Resolution e inoltro strutturato al supporto di II livello / Back-Office.
+                  </li>
+                </ul>
+              </article>
+            </div>
+          </div>
+
+          <!-- Column 2: Education & Certifications -->
+          <div class="reveal">
+            <h3 class="cv-column-title">
+              <span data-i18n-it="Formazione &amp; Studi" data-i18n-en="Education &amp; Training">Formazione &amp; Studi</span>
+              <span class="jp-mini">学歴</span>
+            </h3>
+
+            <div class="timeline">
+              <!-- Sapienza -->
+              <article class="timeline-item">
+                <div class="tl-period">
+                  <span>2021 — 2026 · Roma</span>
+                  <span class="tl-badge" data-i18n-it="Voto 99" data-i18n-en="Grade 99">Voto 99</span>
+                </div>
+                <h4 class="tl-role" data-i18n-it="Laurea Triennale in Lingue e Civiltà Orientali — Giapponese" data-i18n-en="B.A. in Oriental Languages &amp; Civilizations — Japanese">Laurea Triennale in Lingue e Civiltà Orientali — Giapponese</h4>
+                <p class="tl-org">Università degli Studi di Roma «La Sapienza»</p>
+                <p class="tl-note"
+                   data-i18n-it="Lingua giapponese (traduzione, grammatica avanzata e conversazione, livello JLPT N3–N2), storia e dinamiche sociali dell'Asia orientale, filologia e studio critico delle fonti, inglese avanzato (minimo B2) per la mediazione linguistica."
+                   data-i18n-en="Japanese translation, advanced grammar and conversation (JLPT N3–N2 focus), Japanese history and Asian social dynamics, philology and critical textual research, plus advanced English (B2+) for linguistic mediation.">
+                  Lingua giapponese (traduzione, grammatica avanzata e conversazione, livello JLPT N3–N2), storia e dinamiche sociali dell'Asia orientale, filologia e studio critico delle fonti, inglese avanzato (minimo B2) per la mediazione linguistica.
+                </p>
+                <div class="tl-thesis">
+                  <span data-i18n-it="Tesi di laurea:" data-i18n-en="Thesis:">Tesi di laurea:</span>
+                  <em>«Inari-sama nella letteratura giapponese»</em>
+                </div>
+              </article>
+
+              <!-- ITIS Enrico Fermi -->
+              <article class="timeline-item">
+                <div class="tl-period">
+                  <span>2016 — 2021 · Roma</span>
+                  <span class="tl-badge">100 / 100</span>
+                </div>
+                <h4 class="tl-role" data-i18n-it="Diploma in Informatica e Telecomunicazioni — Art. Informatica" data-i18n-en="High School Diploma in Computer Science &amp; Telecommunications">Diploma in Informatica e Telecomunicazioni — Art. Informatica</h4>
+                <p class="tl-org">I.T.I.S. Enrico Fermi</p>
+                <p class="tl-note"
+                   data-i18n-it="Programmazione (Java, C++, Python, PHP, MySQL), Sistemi e Reti (Assembly, Cisco Packet Tracer, configurazione reti domestiche e aziendali), Progettazione di Sistemi Informatici e Project Management."
+                   data-i18n-en="Software development (Java, C++, Python, PHP, MySQL), Systems &amp; Networking (Assembly, Cisco Packet Tracer, LAN/enterprise network configuration), Systems Design, and Project Management.">
+                  Programmazione (Java, C++, Python, PHP, MySQL), Sistemi e Reti (Assembly, Cisco Packet Tracer, configurazione reti domestiche e aziendali), Progettazione di Sistemi Informatici e Project Management.
+                </p>
+              </article>
+            </div>
+
+            <!-- PCTO, Awards & Certificates -->
+            <div class="cert-grid">
+              <div class="cert-card">
+                <span class="cert-year" data-i18n-it="2019–2020 · 1° Posto" data-i18n-en="2019–2020 · 1st Place">2019–2020 · 1° Posto</span>
+                <h4>Oracle — Start-Up Eco-Green</h4>
+                <p data-i18n-it="Percorso sull'ecosostenibilità delle start-up; primo posto finale nel lavoro di squadra."
+                   data-i18n-en="Eco-sustainability start-up program; awarded 1st place in final team presentation.">
+                  Percorso sull'ecosostenibilità delle start-up; primo posto finale nel lavoro di squadra.
+                </p>
+              </div>
+
+              <div class="cert-card">
+                <span class="cert-year">2017–2018 · PON</span>
+                <h4>Softlab S.p.A. — Raspberry Pi &amp; Python</h4>
+                <p data-i18n-it="Valorizzazione tecnologica del patrimonio storico-artistico (evento finale con 100+ partecipanti)."
+                   data-i18n-en="Tech enhancement of historical heritage using Raspberry Pi &amp; Python (100+ attendee showcase).">
+                  Valorizzazione tecnologica del patrimonio storico-artistico (evento finale con 100+ partecipanti).
+                </p>
+              </div>
+
+              <div class="cert-card">
+                <span class="cert-year">2018–2019 · PCTO</span>
+                <h4>UniCredit — Start-Up Your Life</h4>
+                <p data-i18n-it="Innovazione, pianificazione finanziaria, sicurezza e comunicazione d'impresa."
+                   data-i18n-en="Innovation, financial planning, security, and business communication.">
+                  Innovazione, pianificazione finanziaria, sicurezza e comunicazione d'impresa.
+                </p>
+              </div>
+
+              <div class="cert-card">
+                <span class="cert-year">2017–2018 · Certificati</span>
+                <h4>ENI Learning &amp; MIUR</h4>
+                <p data-i18n-it="Competenze trasversali per l'orientamento professionale e formazione sicurezza sul lavoro."
+                   data-i18n-en="Professional readiness e-learning (ENI) and workplace safety certification (MIUR).">
+                  Competenze trasversali per l'orientamento professionale e formazione sicurezza sul lavoro.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skills & Languages Band -->
+        <div class="skills-band reveal">
+          <div class="skill-group">
+            <h3><span aria-hidden="true">基盤</span> <span data-i18n-it="Enterprise IT &amp; Sistemi" data-i18n-en="Enterprise IT &amp; Systems">Enterprise IT &amp; Sistemi</span></h3>
+            <div class="skill-pills">
+              <span class="skill-pill">Microsoft Intune (MDM)</span>
+              <span class="skill-pill">Active Directory &amp; GPO</span>
+              <span class="skill-pill">Jira Service Management</span>
+              <span class="skill-pill">Windows · macOS · iOS</span>
+              <span class="skill-pill">OS Imaging &amp; BIOS/UEFI</span>
+              <span class="skill-pill">LAN / WAN / VPN</span>
+              <span class="skill-pill">Microsoft Teams Room</span>
+              <span class="skill-pill">Hardware &amp; PC Building</span>
+              <span class="skill-pill">Help Desk I &amp; II Livello</span>
+            </div>
+          </div>
+
+          <div class="skill-group">
+            <h3><span aria-hidden="true">符号</span> <span data-i18n-it="Sviluppo &amp; Tecnologie" data-i18n-en="Development &amp; Tech">Sviluppo &amp; Tecnologie</span></h3>
+            <div class="skill-pills">
+              <span class="skill-pill">TypeScript / JavaScript</span>
+              <span class="skill-pill">React Native / Expo</span>
+              <span class="skill-pill">HTML &amp; CSS</span>
+              <span class="skill-pill">Python</span>
+              <span class="skill-pill">Java</span>
+              <span class="skill-pill">C / C++</span>
+              <span class="skill-pill">SQL / SQLite</span>
+              <span class="skill-pill">PHP</span>
+              <span class="skill-pill">Supabase</span>
+              <span class="skill-pill">Rust (Axum)</span>
+            </div>
+          </div>
+
+          <div class="skill-group">
+            <h3><span aria-hidden="true">言葉</span> <span data-i18n-it="Lingue" data-i18n-en="Languages">Lingue</span></h3>
+            <ul class="lang-list">
+              <li><strong data-i18n-it="Italiano" data-i18n-en="Italian">Italiano</strong><span data-i18n-it="Madrelingua" data-i18n-en="Native">Madrelingua</span></li>
+              <li><strong data-i18n-it="Giapponese" data-i18n-en="Japanese">Giapponese</strong><span>JLPT N3–N2 · 専攻</span></li>
+              <li><strong data-i18n-it="Inglese" data-i18n-en="English">Inglese</strong><span data-i18n-it="Avanzato (B2+)" data-i18n-en="Advanced (B2+)">Avanzato (B2+)</span></li>
+              <li><strong data-i18n-it="Coreano" data-i18n-en="Korean">Coreano</strong><span data-i18n-it="Studio personale" data-i18n-en="Studied">Studio personale</span></li>
+              <li><strong data-i18n-it="Cinese" data-i18n-en="Chinese">Cinese</strong><span data-i18n-it="Studio personale" data-i18n-en="Studied">Studio personale</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sumi-e Brushstroke Divider -->
+    <div class="brush-divider" aria-hidden="true">
+      <svg viewBox="0 0 1100 18" preserveAspectRatio="none">
+        <path d="M 20 9 C 240 13, 460 4, 690 10 C 860 14, 980 6, 1085 9" stroke="#161412" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.55"/>
+      </svg>
+    </div>
+
+    <!-- ==================== FOTOGRAFIA (RAW ↔ EDIT) ==================== -->
+    <section class="section section--tinted" id="fotografia">
+      <div class="container">
+        <header class="section-header reveal">
+          <div class="section-stamp" aria-hidden="true">
+            <span class="kanji">写</span>
+            <span class="num">04</span>
+          </div>
+          <div class="section-heading">
+            <span class="jp-sub">写真 · 光と影の記録</span>
+            <h2 data-i18n-it="Fotografia — <em>RAW &amp; Edit</em>" data-i18n-en="Photography — <em>RAW &amp; Edit</em>">Fotografia — <em>RAW &amp; Edit</em></h2>
+            <p class="section-desc"
+               data-i18n-it="La stessa pazienza che serve per leggere una lingua lentamente è quella che serve per aspettare lo scatto giusto. Trascina il cursore per confrontare lo scatto originale con lo sviluppo finale, oppure clicca per ingrandire."
+               data-i18n-en="The same patience it takes to read a language slowly is what it takes to wait for the right frame. Drag the slider to compare the original RAW capture with the final edit, or click any photo to enlarge.">
+              La stessa pazienza che serve per leggere una lingua lentamente è quella che serve per aspettare lo scatto giusto. Trascina il cursore per confrontare lo scatto originale con lo sviluppo finale, oppure clicca per ingrandire.
+            </p>
+          </div>
+        </header>
+
+        <div class="photo-gallery" id="photoGallery">
+          <!-- 10 RAW/EDIT photography comparisons -->
+          <figure class="photo-card reveal">
+            <div class="compare" data-name="01">
+              <img class="before" src="immagini/foto1-raw.webp" alt="Fotografia 01 — RAW" loading="lazy" decoding="async">
+              <img class="after" src="immagini/foto1-edit.webp" alt="Fotografia 01 — Edit" loading="lazy" decoding="async">
+              <span class="tag tag-edit">Edit</span><span class="tag tag-raw">Raw</span>
+              <button class="handle" type="button" aria-label="Confronta RAW e Edit foto 01"><span class="grip">⟷</span></button>
+            </div>
+            <figcaption class="photo-meta"><span class="photo-idx">壱 · 01</span><span>RAW / EDIT</span></figcaption>
+          </figure>
+
+          <figure class="photo-card reveal">
+            <div class="compare" data-name="02">
+              <img class="before" src="immagini/foto2-raw.webp" alt="Fotografia 02 — RAW" loading="lazy" decoding="async">
+              <img class="after" src="immagini/foto2-edit.webp" alt="Fotografia 02 — Edit" loading="lazy" decoding="async">
+              <span class="tag tag-edit">Edit</span><span class="tag tag-raw">Raw</span>
+              <button class="handle" type="button" aria-label="Confronta RAW e Edit foto 02"><span class="grip">⟷</span></button>
+            </div>
+            <figcaption class="photo-meta"><span class="photo-idx">弐 · 02</span><span>RAW / EDIT</span></figcaption>
+          </figure>
+
+          <figure class="photo-card reveal">
+            <div class="compare" data-name="03">
+              <img class="before" src="immagini/foto3-raw.webp" alt="Fotografia 03 — RAW" loading="lazy" decoding="async">
+              <img class="after" src="immagini/foto3-edit.webp" alt="Fotografia 03 — Edit" loading="lazy" decoding="async">
+              <span class="tag tag-edit">Edit</span><span class="tag tag-raw">Raw</span>
+              <button class="handle" type="button" aria-label="Confronta RAW e Edit foto 03"><span class="grip">⟷</span></button>
+            </div>
+            <figcaption class="photo-meta"><span class="photo-idx">参 · 03</span><span>RAW / EDIT</span></figcaption>
+          </figure>
+
+          <figure class="photo-card reveal">
+            <div class="compare" data-name="04">
+              <img class="before" src="immagini/foto4-raw.webp" alt="Fotografia 04 — RAW" loading="lazy" decoding="async">
+              <img class="after" src="immagini/foto4-edit.webp" alt="Fotografia 04 — Edit" loading="lazy" decoding="async">
+              <span class="tag tag-edit">Edit</span><span class="tag tag-raw">Raw</span>
+              <button class="handle" type="button" aria-label="Confronta RAW e Edit foto 04"><span class="grip">⟷</span></button>
+            </div>
+            <figcaption class="photo-meta"><span class="photo-idx">肆 · 04</span><span>RAW / EDIT</span></figcaption>
+          </figure>
+
+          <figure class="photo-card is-hidden" data-extra-photo>
+            <div class="compare" data-name="05">
+              <img class="before" src="immagini/foto5-raw.webp" alt="Fotografia 05 — RAW" loading="lazy" decoding="async">
+              <img class="after" src="immagini/foto5-edit.webp" alt="Fotografia 05 — Edit" loading="lazy" decoding="async">
+              <span class="tag tag-edit">Edit</span><span class="tag tag-raw">Raw</span>
+              <button class="handle" type="button" aria-label="Confronta RAW e Edit foto 05"><span class="grip">⟷</span></button>
+            </div>
+            <figcaption class="photo-meta"><span class="photo-idx">伍 · 05</span><span>RAW / EDIT</span></figcaption>
+          </figure>
+
+          <figure class="photo-card is-hidden" data-extra-photo>
+            <div class="compare" data-name="06">
+              <img class="before" src="immagini/foto6-raw.webp" alt="Fotografia 06 — RAW" loading="lazy" decoding="async">
+              <img class="after" src="immagini/foto6-edit.webp" alt="Fotografia 06 — Edit" loading="lazy" decoding="async">
+              <span class="tag tag-edit">Edit</span><span class="tag tag-raw">Raw</span>
+              <button class="handle" type="button" aria-label="Confronta RAW e Edit foto 06"><span class="grip">⟷</span></button>
+            </div>
+            <figcaption class="photo-meta"><span class="photo-idx">陸 · 06</span><span>RAW / EDIT</span></figcaption>
+          </figure>
+
+          <figure class="photo-card is-hidden" data-extra-photo>
+            <div class="compare" data-name="07">
+              <img class="before" src="immagini/foto7-raw.webp" alt="Fotografia 07 — RAW" loading="lazy" decoding="async">
+              <img class="after" src="immagini/foto7-edit.webp" alt="Fotografia 07 — Edit" loading="lazy" decoding="async">
+              <span class="tag tag-edit">Edit</span><span class="tag tag-raw">Raw</span>
+              <button class="handle" type="button" aria-label="Confronta RAW e Edit foto 07"><span class="grip">⟷</span></button>
+            </div>
+            <figcaption class="photo-meta"><span class="photo-idx">漆 · 07</span><span>RAW / EDIT</span></figcaption>
+          </figure>
+
+          <figure class="photo-card is-hidden" data-extra-photo>
+            <div class="compare" data-name="08">
+              <img class="before" src="immagini/foto8-raw.webp" alt="Fotografia 08 — RAW" loading="lazy" decoding="async">
+              <img class="after" src="immagini/foto8-edit.webp" alt="Fotografia 08 — Edit" loading="lazy" decoding="async">
+              <span class="tag tag-edit">Edit</span><span class="tag tag-raw">Raw</span>
+              <button class="handle" type="button" aria-label="Confronta RAW e Edit foto 08"><span class="grip">⟷</span></button>
+            </div>
+            <figcaption class="photo-meta"><span class="photo-idx">捌 · 08</span><span>RAW / EDIT</span></figcaption>
+          </figure>
+
+          <figure class="photo-card is-hidden" data-extra-photo>
+            <div class="compare" data-name="09">
+              <img class="before" src="immagini/foto9-raw.webp" alt="Fotografia 09 — RAW" loading="lazy" decoding="async">
+              <img class="after" src="immagini/foto9-edit.webp" alt="Fotografia 09 — Edit" loading="lazy" decoding="async">
+              <span class="tag tag-edit">Edit</span><span class="tag tag-raw">Raw</span>
+              <button class="handle" type="button" aria-label="Confronta RAW e Edit foto 09"><span class="grip">⟷</span></button>
+            </div>
+            <figcaption class="photo-meta"><span class="photo-idx">玖 · 09</span><span>RAW / EDIT</span></figcaption>
+          </figure>
+
+          <figure class="photo-card is-hidden" data-extra-photo>
+            <div class="compare" data-name="10">
+              <img class="before" src="immagini/foto10-raw.webp" alt="Fotografia 10 — RAW" loading="lazy" decoding="async">
+              <img class="after" src="immagini/foto10-edit.webp" alt="Fotografia 10 — Edit" loading="lazy" decoding="async">
+              <span class="tag tag-edit">Edit</span><span class="tag tag-raw">Raw</span>
+              <button class="handle" type="button" aria-label="Confronta RAW e Edit foto 10"><span class="grip">⟷</span></button>
+            </div>
+            <figcaption class="photo-meta"><span class="photo-idx">拾 · 10</span><span>RAW / EDIT</span></figcaption>
+          </figure>
+        </div>
+
+        <div class="gallery-more-wrap">
+          <button type="button" class="btn btn-ghost" id="toggleGalleryBtn"
+                  data-expanded="false"
+                  data-more-it="Mostra tutte le 10 fotografie"
+                  data-less-it="Mostra meno fotografie"
+                  data-more-en="Show all 10 photographs"
+                  data-less-en="Show fewer photographs">
+            Mostra tutte le 10 fotografie
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CONTATTI (LinkedIn ONLY) ==================== -->
+    <section class="contact-section" id="contatti">
+      <div class="container">
+        <div class="contact-card reveal">
+          <span class="hanko-seal contact-seal" aria-hidden="true">縁</span>
+          <span class="jp-sub">ご縁 · CONTACT</span>
+          <h2 data-i18n-it="Restiamo in contatto" data-i18n-en="Let's connect">Restiamo in contatto</h2>
+          <p data-i18n-it="Per opportunità professionali, collaborazioni o semplicemente per scambiare due parole su sistemi, Giappone o progetti software, puoi trovarmi su LinkedIn."
+             data-i18n-en="For professional opportunities, collaborations, or simply a conversation about IT systems, Japan, or software projects, feel free to connect on LinkedIn.">
+            Per opportunità professionali, collaborazioni o semplicemente per scambiare due parole su sistemi, Giappone o progetti software, puoi trovarmi su LinkedIn.
+          </p>
+
+          <a class="linkedin-cta" href="https://www.linkedin.com/in/manuelbussu/" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M8.34 17V10.67H6.23V17H8.34M7.28 9.79C8 9.79 8.48 9.31 8.48 8.72C8.47 8.11 8 7.65 7.3 7.65C6.59 7.65 6.13 8.11 6.13 8.72C6.13 9.31 6.58 9.79 7.27 9.79H7.28M17.77 17V13.38C17.77 11.44 16.73 10.54 15.35 10.54C14.23 10.54 13.73 11.15 13.45 11.59V10.67H11.34C11.37 11.27 11.34 17 11.34 17H13.45V13.47C13.45 13.28 13.46 13.09 13.52 12.96C13.67 12.59 14.01 12.2 14.59 12.2C15.34 12.2 15.65 12.77 15.65 13.61V17H17.77Z"/></svg>
+            <span data-i18n-it="Connettiti su LinkedIn" data-i18n-en="Connect on LinkedIn">Connettiti su LinkedIn</span>
+          </a>
+        </div>
+
+        <footer class="site-footer">
+          <span>© 2026 Manuel Bussu</span>
+          <span class="footer-jp">墨と余白 · 鳥居と狐</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== LIGHTBOX ==================== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Anteprima ingrandita">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Chiudi anteprima">×</button>
+    <div class="lightbox-content" id="lightboxContent"></div>
   </div>
 
-  <div class="gallery" id="gallery">
-    <figure>
-      <div class="compare" data-name="01">
-        <img class="layer before" src="immagini/foto1-raw.webp" alt="Foto originale">
-        <img class="layer after" src="immagini/foto1-edit.webp" alt="Foto modificata">
-        <span class="tag raw">EDIT</span><span class="tag edit">RAW</span>
-        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
-      </div>
-    </figure>
-    <figure>
-      <div class="compare" data-name="02">
-        <img class="layer before" src="immagini/foto2-raw.webp" alt="Foto originale">
-        <img class="layer after" src="immagini/foto2-edit.webp" alt="Foto modificata">
-        <span class="tag raw">EDIT</span><span class="tag edit">RAW</span>
-        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
-      </div>
-    </figure>
-    <figure>
-      <div class="compare" data-name="03">
-        <img class="layer before" src="immagini/foto3-raw.webp" alt="Foto originale">
-        <img class="layer after" src="immagini/foto3-edit.webp" alt="Foto modificata">
-        <span class="tag raw">EDIT</span><span class="tag edit">RAW</span>
-        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
-      </div>
-    </figure>
-        <figure>
-      <div class="compare" data-name="04">
-        <img class="layer before" src="immagini/foto4-raw.webp" alt="Foto originale">
-        <img class="layer after" src="immagini/foto4-edit.webp" alt="Foto modificata">
-        <span class="tag raw">EDIT</span><span class="tag edit">RAW</span>
-        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
-      </div>
-    </figure>
-        <figure>
-      <div class="compare" data-name="05">
-        <img class="layer before" src="immagini/foto5-raw.webp" alt="Foto originale">
-        <img class="layer after" src="immagini/foto5-edit.webp" alt="Foto modificata">
-        <span class="tag raw">EDIT</span><span class="tag edit">RAW</span>
-        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
-      </div>
-    </figure>
-        <figure>
-      <div class="compare" data-name="06">
-        <img class="layer before" src="immagini/foto6-raw.webp" alt="Foto originale">
-        <img class="layer after" src="immagini/foto6-edit.webp" alt="Foto modificata">
-        <span class="tag raw">EDIT</span><span class="tag edit">RAW</span>
-        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
-      </div>
-    </figure>
-    <figure>
-      <div class="compare" data-name="07">
-        <img class="layer before" src="immagini/foto7-raw.webp" alt="Foto originale">
-        <img class="layer after" src="immagini/foto7-edit.webp" alt="Foto modificata">
-        <span class="tag raw">EDIT</span><span class="tag edit">RAW</span>
-        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
-      </div>
-    </figure>
-    <figure>
-      <div class="compare" data-name="08">
-        <img class="layer before" src="immagini/foto8-raw.webp" alt="Foto originale">
-        <img class="layer after" src="immagini/foto8-edit.webp" alt="Foto modificata">
-        <span class="tag raw">EDIT</span><span class="tag edit">RAW</span>
-        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
-      </div>
-    </figure>
-    <figure>
-      <div class="compare" data-name="09">
-        <img class="layer before" src="immagini/foto9-raw.webp" alt="Foto originale">
-        <img class="layer after" src="immagini/foto9-edit.webp" alt="Foto modificata">
-        <span class="tag raw">EDIT</span><span class="tag edit">RAW</span>
-        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
-      </div>
-    </figure>
-    <figure>
-      <div class="compare" data-name="10">
-        <img class="layer before" src="immagini/foto10-raw.webp" alt="Foto originale">
-        <img class="layer after" src="immagini/foto10-edit.webp" alt="Foto modificata">
-        <span class="tag raw">EDIT</span><span class="tag edit">RAW</span>
-        <button class="handle" type="button" aria-label="Drag to compare raw and edited photo" tabindex="0"><span class="grip">⟷</span></button>
-      </div>
-    </figure>
-  </div>
-</section>
-
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Ingrandimento immagine">
-  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Chiudi immagine">×</button>
-  <div id="lightboxCompare"></div>
-</div>
-
-<!-- ============ PRESETS ============ -->
-<section class="view" id="view-presets">
-  <div class="view-head">
-    <span class="jp-tag">プリセット</span>
-    <h1 class="i18n" data-en="Presets" data-it="Preset">Presets</h1>
-    <div class="rule"></div>
-  </div>
-
-  <div class="preset-grid">
-    <div class="preset-card">
-      <div class="swatch"></div>
-      <h3>Kiri</h3><span class="jp">霧 — mist</span>
-      <p class="i18n" data-en="Soft, desaturated tones for overcast streets and empty platforms." data-it="Toni morbidi e desaturati per strade nuvolose e banchine vuote.">Soft, desaturated tones for overcast streets and empty platforms.</p>
-      <span class="price i18n" data-en="[ Price ]" data-it="[ Prezzo ]">[ Price ]</span>
-    </div>
-    <div class="preset-card">
-      <div class="swatch"></div>
-      <h3>Kage</h3><span class="jp">影 — shadow</span>
-      <p class="i18n" data-en="High contrast, deep blacks — for the frames built on negative space." data-it="Alto contrasto, neri profondi — per gli scatti costruiti sullo spazio negativo.">High contrast, deep blacks — for the frames built on negative space.</p>
-      <span class="price i18n" data-en="[ Price ]" data-it="[ Prezzo ]">[ Price ]</span>
-    </div>
-    <div class="preset-card">
-      <div class="swatch"></div>
-      <h3>Yoru</h3><span class="jp">夜 — night</span>
-      <p class="i18n" data-en="Cool blues and low light, tuned for late trains and quiet streets." data-it="Blu freddi e luce scarsa, pensato per gli ultimi treni e le strade silenziose.">Cool blues and low light, tuned for late trains and quiet streets.</p>
-      <span class="price i18n" data-en="[ Price ]" data-it="[ Prezzo ]">[ Price ]</span>
-    </div>
-    <div class="preset-card">
-      <div class="swatch"></div>
-      <h3>Akari</h3><span class="jp">灯 — glow</span>
-      <p class="i18n" data-en="Warm interior tones — vending machines, konbini signs, corridor light." data-it="Toni caldi d'interni — distributori automatici, insegne dei konbini, luce dei corridoi.">Warm interior tones — vending machines, konbini signs, corridor light.</p>
-      <span class="price i18n" data-en="[ Price ]" data-it="[ Prezzo ]">[ Price ]</span>
-    </div>
-  </div>
-  <p class="preset-note i18n" data-en="Selling is not live yet — this section is a placeholder for when presets are ready to publish." data-it="La vendita non è ancora attiva — questa sezione è un segnaposto per quando i preset saranno pronti.">Selling is not live yet — this section is a placeholder for when presets are ready to publish.</p>
-</section>
-
-<script>
-const body=document.body;
-const navWords=document.querySelectorAll('.nav-word');
-const home=document.getElementById('view-home');
-const views=document.querySelectorAll('.view');
-const backBtn=document.getElementById('backBtn');
-const subnav=document.getElementById('subnav');
-const subnavBtns=subnav.querySelectorAll('button');
-
-/* Navigazione Home (Hover) */
-navWords.forEach(w=>{
-  w.addEventListener('mouseenter',()=>{
-    w.classList.add('hover');
-    home.classList.add('is-hovering');
-  });
-  w.addEventListener('mouseleave',()=>{
-    w.classList.remove('hover');
-    home.classList.remove('is-hovering');
-  });
-  w.addEventListener('click',()=>goTo(w.dataset.view));
-});
-
-/* Menu Hamburger e Tendina Mobile */
-const hamburger = document.getElementById('hamburgerBtn');
-const mobileDropdown = document.getElementById('mobileDropdown');
-const mobileBtns = mobileDropdown.querySelectorAll('button:not(#mobileLangToggle button)'); // Escludi i tasti lingua dalla navigazione
-
-hamburger.addEventListener('click', () => {
-  hamburger.classList.toggle('is-open');
-  mobileDropdown.classList.toggle('is-open');
-});
-
-function closeMobileMenu() {
-  hamburger.classList.remove('is-open');
-  mobileDropdown.classList.remove('is-open');
-}
-
-/* Transizione verso una Sottopagina */
-function goTo(name){
-  body.classList.add('sub-view');
-  body.classList.remove('on-home');
-  views.forEach(v=>{
-    v.classList.toggle('is-active', v.id==='view-'+name);
-  });
-  subnavBtns.forEach(b=>b.classList.toggle('is-active', b.dataset.view===name));
-  mobileBtns.forEach(b=> {
-    if(b.id !== 'mobileHomeBtn') {
-        b.classList.toggle('is-active', b.dataset.view===name)
-    }
-  });
-  window.scrollTo({top:0,behavior:'smooth'});
-  closeMobileMenu();
-}
-
-subnavBtns.forEach(b=>b.addEventListener('click',()=>goTo(b.dataset.view)));
-mobileBtns.forEach(b=>{
-  if(b.id === 'mobileHomeBtn') {
-    b.addEventListener('click', goHome);
-  } else {
-    b.addEventListener('click',()=>goTo(b.dataset.view));
-  }
-});
-
-/* Transizione Perfetta verso la Home */
-function goHome(){
-  closeMobileMenu();
-  
-  // 1. Applica classe per sfumare dolcemente tutta l'intestazione e i contenuti
-  body.classList.add('is-exiting'); 
-  
-  // 2. Aspetta l'esatto tempo dell'animazione (400ms) prima di mostrare la Home
-  setTimeout(() => {
-    body.classList.remove('sub-view');
-    body.classList.remove('is-exiting');
-    body.classList.add('on-home');
-    
-    views.forEach(v => v.classList.remove('is-active'));
-    subnavBtns.forEach(b=>b.classList.remove('is-active'));
-    
-    window.scrollTo({top:0,behavior:'instant'}); // Riporta su istantaneamente da dietro le quinte
-  }, 400); 
-}
-backBtn.addEventListener('click',goHome);
-document.getElementById('homeMark').addEventListener('click',goHome);
-
-/* Cambio Lingua Sincronizzato (Desktop e Mobile) */
-const langBtns=document.querySelectorAll('.lang-toggle button, .mobile-lang-toggle button');
-const i18nEls=document.querySelectorAll('.i18n');
-langBtns.forEach(b=>{
-  b.addEventListener('click',()=>{
-    const lang=b.dataset.lang;
-    
-    // Aggiorna tutti i bottoni lingua (sia desktop che mobile)
-    langBtns.forEach(x=>x.classList.toggle('is-active', x.dataset.lang === lang));
-    
-    // Cambia il testo
-    i18nEls.forEach(el=>{ el.textContent = el.dataset[lang]; });
-  });
-});
-
-/* Intercettazione dello Scroll (Nasconde l'Header) */
-window.addEventListener('scroll', () => {
-  if (window.scrollY > 60) {
-    body.classList.add('is-scrolled');
-  } else {
-    body.classList.remove('is-scrolled');
-  }
-});
-
-/* Slider Prima/Dopo */
-function initializeCompare(el){
-  const after=el.querySelector('.after');
-  const handle=el.querySelector('.handle');
-  let dragging=false;
-  let pct=Number(el.dataset.position || 50);
-  function apply(){
-    after.style.clipPath=`inset(0 ${100-pct}% 0 0)`;
-    handle.style.left=pct+'%';
-    el.dataset.position=pct;
-  }
-  function setPosFromX(clientX){
-    const r=el.getBoundingClientRect();
-    pct=((clientX-r.left)/r.width)*100;
-    pct=Math.max(0,Math.min(100,pct));
-    apply();
-  }
-  handle.addEventListener('pointerdown',e=>{
-    dragging=true;
-    handle.setPointerCapture(e.pointerId);
-    handle.focus();
-    e.preventDefault();
-  });
-  handle.addEventListener('pointermove',e=>{ if(dragging) setPosFromX(e.clientX); });
-  handle.addEventListener('pointerup',()=>dragging=false);
-  handle.addEventListener('pointercancel',()=>dragging=false);
-  handle.addEventListener('keydown',e=>{
-    if(e.key==='ArrowLeft'){ pct=Math.max(0,pct-4); apply(); e.preventDefault(); }
-    if(e.key==='ArrowRight'){ pct=Math.min(100,pct+4); apply(); e.preventDefault(); }
-    if(e.key==='Home'){ pct=0; apply(); e.preventDefault(); }
-    if(e.key==='End'){ pct=100; apply(); e.preventDefault(); }
-  });
-  apply();
-}
-
-document.querySelectorAll('.compare').forEach(initializeCompare);
-
-const lightbox=document.getElementById('lightbox');
-const lightboxCompare=document.getElementById('lightboxCompare');
-const lightboxClose=document.getElementById('lightboxClose');
-
-function closeLightbox(){
-  lightbox.classList.remove('is-open');
-  lightboxCompare.replaceChildren();
-}
-
-document.querySelectorAll('.compare').forEach(el=>{
-  el.addEventListener('click',e=>{
-    if(e.target.closest('.handle')) return;
-    const enlargedCompare=el.cloneNode(true);
-    lightboxCompare.replaceChildren(enlargedCompare);
-    initializeCompare(enlargedCompare);
-    lightbox.classList.add('is-open');
-  });
-});
-
-lightboxClose.addEventListener('click',closeLightbox);
-lightbox.addEventListener('click',e=>{
-  if(e.target===lightbox) closeLightbox();
-});
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape') closeLightbox();
-});
-</script>
-
+  <script src="js/main.js"></script>
 </body>
 </html>
